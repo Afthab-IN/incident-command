@@ -2,7 +2,7 @@
 
 A live incident room and postmortem tool for a small healthcare IT team: declare, run, notify under HIPAA, and learn from it.
 
-**Live demo:** https://incident-command.vercel.app
+**Live demo:** https://afthab-incident-command.vercel.app
 
 ![The board: active incidents with running clocks, the Start here panel and the live ticker](docs/screenshots/board.png)
 
