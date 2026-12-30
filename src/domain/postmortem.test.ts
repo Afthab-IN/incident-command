@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { action, event, incident, nameOf, PEOPLE, postmortem } from './fixtures.test-helpers';
-import { addBusinessDays, blamelessLint, draftFields, postmortemDue, keyTimeline, newPostmortem, publishBlockers, rootCause, toMarkdown, whyDepth } from './postmortem';
+import {
+  addBusinessDays,
+  blamelessLint,
+  draftFields,
+  postmortemDue,
+  keyTimeline,
+  newPostmortem,
+  publishBlockers,
+  rootCause,
+  toMarkdown,
+  whyDepth,
+} from './postmortem';
 
 const inc = incident({
   severity: 1,
@@ -15,16 +26,39 @@ const inc = incident({
 });
 
 const timeline = [
-  event({ id: '1', kind: 'detected', at: '2026-12-01T14:00:00.000Z', text: 'EDR alert: mass file rename on ROA-FS01' }),
+  event({
+    id: '1',
+    kind: 'detected',
+    at: '2026-12-01T14:00:00.000Z',
+    text: 'EDR alert: mass file rename on ROA-FS01',
+  }),
   event({ id: '2', kind: 'declared', at: '2026-12-01T14:12:00.000Z', text: 'Declared SEV1' }),
   event({ id: '3', kind: 'role', at: '2026-12-01T14:13:00.000Z', text: 'Ops assigned' }),
   event({ id: '4', kind: 'decision', at: '2026-12-01T14:20:00.000Z', text: 'Isolate Roanoke from the WAN' }),
   event({ id: '5', kind: 'note', at: '2026-12-01T14:25:00.000Z', text: 'Coffee arrived' }),
-  event({ id: '6', kind: 'update', at: '2026-12-01T14:40:00.000Z', loggedAt: '2026-12-01T14:40:00.000Z', text: 'Clinics told' }),
-  event({ id: '7', kind: 'update', at: '2026-12-01T15:10:00.000Z', loggedAt: '2026-12-01T15:10:00.000Z', text: 'Second update' }),
+  event({
+    id: '6',
+    kind: 'update',
+    at: '2026-12-01T14:40:00.000Z',
+    loggedAt: '2026-12-01T14:40:00.000Z',
+    text: 'Clinics told',
+  }),
+  event({
+    id: '7',
+    kind: 'update',
+    at: '2026-12-01T15:10:00.000Z',
+    loggedAt: '2026-12-01T15:10:00.000Z',
+    text: 'Second update',
+  }),
   event({ id: '8', kind: 'runbook', at: '2026-12-01T15:15:00.000Z', text: 'Step done' }),
   event({ id: '9', kind: 'status', at: '2026-12-01T19:30:00.000Z', text: 'Status Mitigated to Resolved' }),
-  event({ id: 'x', incidentId: 'OTHER', kind: 'decision', at: '2026-12-01T14:21:00.000Z', text: 'Other incident' }),
+  event({
+    id: 'x',
+    incidentId: 'OTHER',
+    kind: 'decision',
+    at: '2026-12-01T14:21:00.000Z',
+    text: 'Other incident',
+  }),
 ];
 
 describe('key timeline', () => {
@@ -85,7 +119,9 @@ describe('auto-filled draft', () => {
   });
 
   it('includes the breach determination when there is one', () => {
-    expect(draftFields({ ...ctx, breachSummary: 'Presumed breach.' }).impact).toContain('HIPAA breach assessment: Presumed breach.');
+    expect(draftFields({ ...ctx, breachSummary: 'Presumed breach.' }).impact).toContain(
+      'HIPAA breach assessment: Presumed breach.',
+    );
   });
 
   it('starts a new postmortem as a draft with five empty whys', () => {
@@ -99,7 +135,12 @@ describe('auto-filled draft', () => {
 describe('blameless language', () => {
   it('flags judgement words and hindsight', () => {
     const f = blamelessLint(
-      postmortem({ wentPoorly: 'The tech was careless and should have checked the backups.', factors: [], whys: [], lessons: '' }),
+      postmortem({
+        wentPoorly: 'The tech was careless and should have checked the backups.',
+        factors: [],
+        whys: [],
+        lessons: '',
+      }),
       PEOPLE,
     );
     expect(f.map((x) => x.match.toLowerCase())).toEqual(['careless', 'should have']);
@@ -107,10 +148,21 @@ describe('blameless language', () => {
 
   it('flags staff names in contributing factors, not in the timeline', () => {
     const f = blamelessLint(
-      postmortem({ factors: [{ category: 'process', text: 'Rafael did not check the queue.' }], wentPoorly: '', lessons: '', whys: [] }),
+      postmortem({
+        factors: [{ category: 'process', text: 'Rafael did not check the queue.' }],
+        wentPoorly: '',
+        lessons: '',
+        whys: [],
+      }),
       PEOPLE,
     );
-    expect(f).toEqual([{ field: 'Contributing factor 1', match: 'Rafael', suggestion: 'Refer to the role or the system, not the person.' }]);
+    expect(f).toEqual([
+      {
+        field: 'Contributing factor 1',
+        match: 'Rafael',
+        suggestion: 'Refer to the role or the system, not the person.',
+      },
+    ]);
   });
 
   it('passes system-focused writing', () => {
@@ -137,7 +189,11 @@ describe('publish blockers', () => {
   });
 
   it('lists everything missing', () => {
-    const b = publishBlockers(postmortem({ wentWell: '', factors: [], whys: ['one reason', '', '', '', ''] }), [], PEOPLE);
+    const b = publishBlockers(
+      postmortem({ wentWell: '', factors: [], whys: ['one reason', '', '', '', ''] }),
+      [],
+      PEOPLE,
+    );
     expect(b).toEqual([
       'Record what went well.',
       'Add at least one contributing factor.',
@@ -147,7 +203,9 @@ describe('publish blockers', () => {
   });
 
   it('only counts action items for this incident', () => {
-    expect(publishBlockers(postmortem(), [action({ incidentId: 'OTHER' })], PEOPLE)).toContain('Add at least one action item.');
+    expect(publishBlockers(postmortem(), [action({ incidentId: 'OTHER' })], PEOPLE)).toContain(
+      'Add at least one action item.',
+    );
   });
 
   it('blocks on blame', () => {
@@ -163,7 +221,9 @@ describe('markdown export', () => {
     expect(md).toContain('# Postmortem: ChartWell EHR unavailable at Durham (INC-2026-001)');
     expect(md).toContain('| 20 | Decision | Isolate Roanoke from the WAN |');
     expect(md).toContain('3. Renewal was a manual calendar reminder');
-    expect(md).toContain('| AI-001 | Add a second internet circuit at Durham | Rafael Dominguez | 2027-01-15 | open |');
+    expect(md).toContain(
+      '| ACT-001 | Add a second internet circuit at Durham | Rafael Dominguez | 2027-01-15 | open |',
+    );
   });
 });
 

@@ -76,10 +76,16 @@ export interface CloseContext {
 
 export function changeStatus(i: Incident, to: Status, at: string, ctx: CloseContext): StatusChange {
   if (!allowedNext(i.status).includes(to)) {
-    return { ok: false, error: `Cannot move from ${STATUS_INFO[i.status].label} to ${STATUS_INFO[to].label}.` };
+    return {
+      ok: false,
+      error: `Cannot move from ${STATUS_INFO[i.status].label} to ${STATUS_INFO[to].label}.`,
+    };
   }
   if (to === 'closed' && SEVERITY_LEVELS[i.severity].postmortem === 'required' && !ctx.postmortemPublished) {
-    return { ok: false, error: `SEV${i.severity} incidents need a published postmortem before they can be closed.` };
+    return {
+      ok: false,
+      error: `SEV${i.severity} incidents need a published postmortem before they can be closed.`,
+    };
   }
   const patch: Partial<Incident> = { status: to };
   const back = STATUS_ORDER.indexOf(to) < STATUS_ORDER.indexOf(i.status);

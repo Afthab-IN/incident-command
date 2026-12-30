@@ -72,10 +72,9 @@ export function bySeverity(incidents: Incident[]): Record<Severity, MetricSummar
 
 export function byType(incidents: Incident[]): Record<IncidentType, MetricSummary> {
   const types: IncidentType[] = ['ransomware', 'lost-device', 'ehr-outage', 'misdirected-phi', 'phishing'];
-  return Object.fromEntries(types.map((t) => [t, summarize(incidents.filter((i) => i.type === t))])) as Record<
-    IncidentType,
-    MetricSummary
-  >;
+  return Object.fromEntries(
+    types.map((t) => [t, summarize(incidents.filter((i) => i.type === t))]),
+  ) as Record<IncidentType, MetricSummary>;
 }
 
 /** Incidents detected within the last `days` days before `now`. */

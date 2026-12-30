@@ -64,7 +64,10 @@ describe('quick-add parsing', () => {
   it('rejects empty entries and long backdating', () => {
     expect(parseQuickAdd('d:   ', now)).toEqual({ ok: false, error: 'Type what happened.' });
     expect(parseQuickAdd('', now).ok).toBe(false);
-    expect(parseQuickAdd('-200h too far', now)).toEqual({ ok: false, error: 'Backdating is limited to 7 days.' });
+    expect(parseQuickAdd('-200h too far', now)).toEqual({
+      ok: false,
+      error: 'Backdating is limited to 7 days.',
+    });
     expect(parseQuickAdd('x'.repeat(501), now).ok).toBe(false);
   });
 });

@@ -19,7 +19,8 @@ export const SEVERITY_LEVELS: Record<Severity, SeverityLevel> = {
   1: {
     level: 1,
     name: 'Critical',
-    meaning: 'Patient care stopped at more than one clinic, an active threat spreading, or a large PHI exposure.',
+    meaning:
+      'Patient care stopped at more than one clinic, an active threat spreading, or a large PHI exposure.',
     criteria: [
       'Patient care stopped at two or more clinics',
       'Malware actively encrypting or spreading',
@@ -93,12 +94,14 @@ export function classify(input: SeverityInput): Classification {
   if (input.care === 'stopped-many') add(1, 'Patient care stopped at two or more clinics');
   if (input.activeThreat) add(1, 'Malware actively encrypting or spreading');
   if (input.spread === 'multi') add(1, 'Spreading across sites');
-  if (input.phi === 'confirmed' && input.records >= 500) add(1, 'Confirmed PHI exposure of 500 or more records');
+  if (input.phi === 'confirmed' && input.records >= 500)
+    add(1, 'Confirmed PHI exposure of 500 or more records');
 
   if (input.care === 'stopped-one') add(2, 'Patient care stopped at one clinic');
   if (input.coreSystemDown) add(2, 'EHR, phones or scheduling down for a site');
   if (input.phi === 'confirmed' && input.records < 500) add(2, 'Confirmed PHI exposure (under 500 records)');
-  if (input.phi === 'possible' && input.records >= 500) add(2, 'Possible PHI exposure of 500 or more records');
+  if (input.phi === 'possible' && input.records >= 500)
+    add(2, 'Possible PHI exposure of 500 or more records');
 
   if (input.care === 'degraded') add(3, 'Care degraded with a workaround');
   if (input.phi === 'possible' && input.records < 500) add(3, 'Possible PHI exposure (under 500 records)');

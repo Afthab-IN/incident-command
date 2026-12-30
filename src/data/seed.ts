@@ -94,26 +94,63 @@ function specs(): Spec[] {
       type: 'ransomware',
       title: 'Ransomware on the Roanoke file server',
       sites: ['ROA'],
-      matrix: { care: 'stopped-one', phi: 'possible', spread: 'site', activeThreat: true, coreSystemDown: false },
+      matrix: {
+        care: 'stopped-one',
+        phi: 'possible',
+        spread: 'site',
+        activeThreat: true,
+        coreSystemDown: false,
+      },
       summary:
         'ROA-FS01 is encrypting files in the scanned documents share. Roanoke cannot pull referrals or scanned intake forms.',
-      workaround: 'Roanoke is on EHR downtime procedures: paper intake, no scanned referrals until further notice.',
+      workaround:
+        'Roanoke is on EHR downtime procedures: paper intake, no scanned referrals until further notice.',
       detected: 'EDR alert: mass file renames with a .lockd extension on ROA-FS01 (Roanoke file server)',
       tta: 8,
       status: 'identified',
       log: [
         [3, 'event', 'Roanoke front desk calls: files in the Scans folder will not open', 'scribe'],
-        [10, 'decision', 'Isolate the Roanoke site from the WAN at the core switch. Do not power off ROA-FS01.', 'ic'],
+        [
+          10,
+          'decision',
+          'Isolate the Roanoke site from the WAN at the core switch. Do not power off ROA-FS01.',
+          'ic',
+        ],
         [12, 'action', 'Rafael isolating ROA-FS01 and ROA-FS02 in the EDR console', 'ops'],
         [14, 'event', 'Ransom note README_LOCKD.txt found in \\\\ROA-FS01\\Scans', 'ops'],
-        [17, 'update', 'Roanoke staff: switch to downtime procedures now. Do not open files on the S: drive. Next update by the half hour.', 'comms'],
-        [21, 'decision', 'Disable svc-scan and the two admin accounts used on ROA-FS01 in the last 24 hours', 'ic'],
+        [
+          17,
+          'update',
+          'Roanoke staff: switch to downtime procedures now. Do not open files on the S: drive. Next update by the half hour.',
+          'comms',
+        ],
+        [
+          21,
+          'decision',
+          'Disable svc-scan and the two admin accounts used on ROA-FS01 in the last 24 hours',
+          'ic',
+        ],
         [24, 'event', 'EDR shows no encryption activity outside Roanoke', 'ops'],
         [28, 'action', 'Calling the cyber insurance carrier hotline; claim number pending', 'ic'],
         [32, 'status', 'Status Investigating to Identified', 'ic'],
-        [34, 'note', 'EDR vendor intel matches the encryptor to a known ransomware family; no public decryptor', 'ops'],
-        [38, 'update', 'SEV1 update for leadership: Roanoke isolated, spread contained to one server, backups being verified. Possible PHI in scanned intake forms; privacy officer engaged.', 'comms'],
-        [43, 'event', 'Last good snapshot of ROA-FS01 from 02:00 is intact on the offline backup copy', 'ops'],
+        [
+          34,
+          'note',
+          'EDR vendor intel matches the encryptor to a known ransomware family; no public decryptor',
+          'ops',
+        ],
+        [
+          38,
+          'update',
+          'SEV1 update for leadership: Roanoke isolated, spread contained to one server, backups being verified. Possible PHI in scanned intake forms; privacy officer engaged.',
+          'comms',
+        ],
+        [
+          43,
+          'event',
+          'Last good snapshot of ROA-FS01 from 02:00 is intact on the offline backup copy',
+          'ops',
+        ],
         [48, 'note', 'Roanoke seeing patients on paper, about 20 minute delays at check-in', 'scribe'],
       ],
       doneSteps: ['rw-isolate', 'rw-accounts', 'rw-shares', 'rw-downtime'],
@@ -129,7 +166,7 @@ function specs(): Spec[] {
       title: 'Laptop stolen from a car in Charlotte',
       sites: ['CLT'],
       matrix: { phi: 'possible', records: 40, spread: 'single' },
-      summary: 'A nurse manager\'s laptop was taken from a parked car after an evening home visit.',
+      summary: "A nurse manager's laptop was taken from a parked car after an evening home visit.",
       workaround: 'Loaner laptop issued from the Charlotte spare pool.',
       detected: 'Charlotte nurse manager reports the laptop stolen from her car (police called)',
       tta: 25,
@@ -138,7 +175,12 @@ function specs(): Spec[] {
       roles: { ic: 'P01', comms: 'P04', ops: 'P03', scribe: 'P02' },
       log: [
         [30, 'action', 'Remote lock sent from MDM; device last checked in 3 hours before the theft', 'ops'],
-        [38, 'event', 'MDM shows FileVault on, compliant, recovery key escrowed in MDM, not on the device', 'ops'],
+        [
+          38,
+          'event',
+          'MDM shows FileVault on, compliant, recovery key escrowed in MDM, not on the device',
+          'ops',
+        ],
         [45, 'decision', 'Wipe automatically if the laptop is not recovered within 24 hours', 'ic'],
         [55, 'status', 'Status Investigating to Mitigated', 'ic'],
         [70, 'note', 'Police report filed by the user; number recorded in the case notes', 'scribe'],
@@ -162,7 +204,8 @@ function specs(): Spec[] {
       summary:
         'An attacker signed in to a billing mailbox for 3 days and synced 214 messages, including remittance files with patient details.',
       workaround: 'Account secured; billing team working from the shared queue.',
-      detected: 'Northgate Billing Services reports a payment-change request from our billing mailbox that looks fraudulent',
+      detected:
+        'Northgate Billing Services reports a payment-change request from our billing mailbox that looks fraudulent',
       tta: 18,
       ttm: 95,
       ttr: 6 * 60,
@@ -173,7 +216,12 @@ function specs(): Spec[] {
         [41, 'decision', 'Treat as a possible PHI breach; privacy officer leads the assessment', 'ic'],
         [60, 'event', 'Sign-in logs: attacker IMAP access from 3 foreign IPs over 3 days', 'ops'],
         [95, 'status', 'Status Investigating to Mitigated', 'ic'],
-        [180, 'event', 'Mailbox audit: 214 messages synced, 38 with remittance files covering 1,318 patients', 'scribe'],
+        [
+          180,
+          'event',
+          'Mailbox audit: 214 messages synced, 38 with remittance files covering 1,318 patients',
+          'scribe',
+        ],
         [240, 'decision', 'Notify all 1,318 patients; HHS and North Carolina media notice required', 'ic'],
         [360, 'status', 'Status Mitigated to Resolved', 'ic'],
       ],
@@ -183,7 +231,10 @@ function specs(): Spec[] {
           'The billing partner spotted the fraudulent payment-change request and called within the hour. Containment took 22 minutes.',
         wentPoorly: '',
         factors: [
-          { category: 'technology', text: 'Legacy IMAP access was still enabled for the billing mailbox, which bypassed the conditional access policy.' },
+          {
+            category: 'technology',
+            text: 'Legacy IMAP access was still enabled for the billing mailbox, which bypassed the conditional access policy.',
+          },
         ],
         problem: 'An attacker read a billing mailbox for 3 days before anyone noticed',
         whys: [
@@ -195,16 +246,32 @@ function specs(): Spec[] {
         ],
       },
       actions: [
-        ['Disable IMAP and POP tenant-wide; move the scanner to SMTP relay', 'P02', 14, 'P1', 'prevent', 'in-progress'],
+        [
+          'Disable IMAP and POP tenant-wide; move the scanner to SMTP relay',
+          'P02',
+          14,
+          'P1',
+          'prevent',
+          'in-progress',
+        ],
         ['Alert on new inbox forwarding rules to outside domains', 'P02', 21, 'P1', 'detect', 'open'],
       ],
       breach: {
         phi: 'yes',
         secured: 'no',
-        fNature: f('high', 'Names, dates of birth, insurance member IDs and procedure codes in remittance files. Enough to commit medical identity fraud.'),
-        fRecipient: f('high', 'Unknown attacker using foreign IP addresses; the same actor attempted payment fraud.'),
+        fNature: f(
+          'high',
+          'Names, dates of birth, insurance member IDs and procedure codes in remittance files. Enough to commit medical identity fraud.',
+        ),
+        fRecipient: f(
+          'high',
+          'Unknown attacker using foreign IP addresses; the same actor attempted payment fraud.',
+        ),
         fAcquired: f('high', 'IMAP sync logs show the 38 messages with attachments were downloaded.'),
-        fMitigation: f('medium', 'Access cut off and forwarding removed, but the data cannot be recovered from the attacker.'),
+        fMitigation: f(
+          'medium',
+          'Access cut off and forwarding removed, but the data cannot be recovered from the attacker.',
+        ),
         residents: { NC: 742, SC: 389, TN: 151, VA: 36 },
         insufficientContact: 14,
         signedBy: 'P01',
@@ -219,7 +286,8 @@ function specs(): Spec[] {
       title: 'Greenville internet circuit down, EHR unreachable',
       sites: ['GVL'],
       matrix: { care: 'stopped-one', coreSystemDown: true, spread: 'site' },
-      summary: 'Fiber cut on the carrier side took Greenville offline before opening. ChartWell EHR and phones were unreachable.',
+      summary:
+        'Fiber cut on the carrier side took Greenville offline before opening. ChartWell EHR and phones were unreachable.',
       workaround: 'Downtime packets; calls forwarded to Spartanburg.',
       detected: 'Network monitor: GVL edge router unreachable',
       tta: 12,
@@ -231,7 +299,16 @@ function specs(): Spec[] {
         [70, 'event', 'LTE backup brought up with a hotspot; ChartWell usable but slow', 'ops'],
         [275, 'event', 'Carrier restores fiber; site back on primary circuit', 'ops'],
       ],
-      actions: [['Order a second circuit from a different carrier for Greenville', 'P01', 30, 'P2', 'prevent', 'open']],
+      actions: [
+        [
+          'Order a second circuit from a different carrier for Greenville',
+          'P01',
+          30,
+          'P2',
+          'prevent',
+          'open',
+        ],
+      ],
     },
     {
       key: 'ransom-blocked',
@@ -258,9 +335,13 @@ function specs(): Spec[] {
       pm: {
         state: 'published',
         wentWell: 'EDR blocked the encryptor before any file was touched and isolation took two minutes.',
-        wentPoorly: 'The attachment came through because the mail filter allowed password-protected archives.',
+        wentPoorly:
+          'The attachment came through because the mail filter allowed password-protected archives.',
         factors: [
-          { category: 'technology', text: 'Mail filtering allowed encrypted zip attachments from first-time senders.' },
+          {
+            category: 'technology',
+            text: 'Mail filtering allowed encrypted zip attachments from first-time senders.',
+          },
           { category: 'process', text: 'Reception PCs allowed running programs from the Downloads folder.' },
         ],
         problem: 'An encryptor ran on a reception PC',
@@ -271,20 +352,46 @@ function specs(): Spec[] {
           'Nobody had reviewed the filter defaults since the 2024 migration.',
           '',
         ],
-        lessons: 'Defaults age. Review mail filter policy twice a year and block encrypted archives from first-time senders.',
+        lessons:
+          'Defaults age. Review mail filter policy twice a year and block encrypted archives from first-time senders.',
       },
       actions: [
-        ['Quarantine password-protected archives from first-time senders', 'P02', 7, 'P1', 'prevent', 'done', 5],
-        ['Block execution from Downloads on front desk PCs via MDM policy', 'P02', 14, 'P1', 'prevent', 'done', 16],
+        [
+          'Quarantine password-protected archives from first-time senders',
+          'P02',
+          7,
+          'P1',
+          'prevent',
+          'done',
+          5,
+        ],
+        [
+          'Block execution from Downloads on front desk PCs via MDM policy',
+          'P02',
+          14,
+          'P1',
+          'prevent',
+          'done',
+          16,
+        ],
         ['Schedule twice-yearly mail filter policy review', 'P01', 30, 'P3', 'process', 'done', 20],
       ],
       breach: {
         phi: 'yes',
         secured: 'no',
-        fNature: f('low', 'Reception PC holds the schedule view only; no PHI files stored locally per the forensic image.'),
-        fRecipient: f('low', 'No connection to attacker infrastructure was made; the encryptor was blocked before it ran its network stage.'),
+        fNature: f(
+          'low',
+          'Reception PC holds the schedule view only; no PHI files stored locally per the forensic image.',
+        ),
+        fRecipient: f(
+          'low',
+          'No connection to attacker infrastructure was made; the encryptor was blocked before it ran its network stage.',
+        ),
         fAcquired: f('low', 'Forensic review shows no files read, encrypted or transferred.'),
-        fMitigation: f('low', 'PC isolated within two minutes and reimaged; credentials used on it were reset.'),
+        fMitigation: f(
+          'low',
+          'PC isolated within two minutes and reimaged; credentials used on it were reset.',
+        ),
         signedBy: 'P01',
       },
     },
@@ -296,7 +403,8 @@ function specs(): Spec[] {
       title: 'ChartWell EHR vendor outage at all clinics',
       sites: ['AVL', 'CLT', 'DUR', 'GVL', 'KNX', 'ROA', 'CHA', 'SPA', 'BOO', 'RCM'],
       matrix: { care: 'stopped-many', coreSystemDown: true, spread: 'multi' },
-      summary: 'ChartWell\'s hosted platform failed during a database upgrade. No clinic could open charts or e-prescribe.',
+      summary:
+        "ChartWell's hosted platform failed during a database upgrade. No clinic could open charts or e-prescribe.",
       workaround: 'All clinics on paper downtime procedures; prescriptions phoned in.',
       detected: 'Charlotte and Durham call within a minute of each other: ChartWell login spins',
       tta: 7,
@@ -311,26 +419,57 @@ function specs(): Spec[] {
       ],
       pm: {
         state: 'published',
-        wentWell: 'Downtime packets were current at all clinics because of the October drill. No appointments were cancelled.',
+        wentWell:
+          'Downtime packets were current at all clinics because of the October drill. No appointments were cancelled.',
         wentPoorly: 'Two clinics learned about the outage from patients before our first update arrived.',
         factors: [
-          { category: 'vendor', text: 'Vendor ran a database upgrade in business hours without notice to customers.' },
-          { category: 'detection', text: 'We had no synthetic login check, so the first signal was a phone call.' },
+          {
+            category: 'vendor',
+            text: 'Vendor ran a database upgrade in business hours without notice to customers.',
+          },
+          {
+            category: 'detection',
+            text: 'We had no synthetic login check, so the first signal was a phone call.',
+          },
         ],
         problem: 'All clinics lost the EHR for over three hours',
         whys: [
-          'The vendor\'s database upgrade failed and left the platform unusable.',
+          "The vendor's database upgrade failed and left the platform unusable.",
           'The vendor scheduled the upgrade inside our clinic hours.',
           'Our contract does not require maintenance windows outside clinic hours.',
           '',
           '',
         ],
-        lessons: 'We cannot control the vendor, but we can detect faster and make our contract match our hours.',
+        lessons:
+          'We cannot control the vendor, but we can detect faster and make our contract match our hours.',
       },
       actions: [
-        ['Add a synthetic ChartWell login check every 5 minutes with paging', 'P02', 14, 'P1', 'detect', 'done', 12],
-        ['Negotiate maintenance windows outside clinic hours at contract renewal', 'P08', 60, 'P2', 'process', 'in-progress'],
-        ['Text-message alert list for practice managers for SEV1 updates', 'P05', 21, 'P2', 'respond', 'done', 26],
+        [
+          'Add a synthetic ChartWell login check every 5 minutes with paging',
+          'P02',
+          14,
+          'P1',
+          'detect',
+          'done',
+          12,
+        ],
+        [
+          'Negotiate maintenance windows outside clinic hours at contract renewal',
+          'P08',
+          60,
+          'P2',
+          'process',
+          'in-progress',
+        ],
+        [
+          'Text-message alert list for practice managers for SEV1 updates',
+          'P05',
+          21,
+          'P2',
+          'respond',
+          'done',
+          26,
+        ],
       ],
     },
     {
@@ -341,7 +480,8 @@ function specs(): Spec[] {
       title: 'Credential phish stopped by MFA, Spartanburg',
       sites: ['SPA'],
       matrix: { spread: 'single' },
-      summary: 'A front desk user entered a password on a fake sign-in page; the attacker\'s MFA prompt was denied.',
+      summary:
+        "A front desk user entered a password on a fake sign-in page; the attacker's MFA prompt was denied.",
       workaround: 'None needed.',
       detected: 'User reports an MFA prompt they did not start after clicking an email link',
       tta: 40,
@@ -376,7 +516,12 @@ function specs(): Spec[] {
         state: 'published',
         wentWell: 'Pinecrest noticed quickly and the fax fallback worked within 20 minutes.',
         wentPoorly: 'The certificate expiry was known months in advance but nothing reminded anyone.',
-        factors: [{ category: 'detection', text: 'No monitoring on certificate expiry dates for interface endpoints.' }],
+        factors: [
+          {
+            category: 'detection',
+            text: 'No monitoring on certificate expiry dates for interface endpoints.',
+          },
+        ],
         problem: 'Durham lab orders stopped for half a morning',
         whys: [
           'The interface engine rejected connections.',
@@ -388,7 +533,15 @@ function specs(): Spec[] {
         lessons: 'Anything with an expiry date needs monitoring, not a reminder.',
       },
       actions: [
-        ['Monitor certificate expiry for all interface endpoints, alert at 30 days', 'P02', 21, 'P1', 'detect', 'done', 30],
+        [
+          'Monitor certificate expiry for all interface endpoints, alert at 30 days',
+          'P02',
+          21,
+          'P1',
+          'detect',
+          'done',
+          30,
+        ],
         ['Inventory every certificate and its renewal owner', 'P03', 30, 'P2', 'process', 'open'],
       ],
     },
@@ -402,22 +555,41 @@ function specs(): Spec[] {
       matrix: { phi: 'confirmed', records: 1, spread: 'single' },
       severity: 3,
       overrideReason: 'Recipient is a covered entity and has agreed to delete it.',
-      summary: 'A referral with one patient\'s history went to a cardiology practice with a similar name.',
+      summary: "A referral with one patient's history went to a cardiology practice with a similar name.",
       workaround: 'Referral re-sent to the correct practice.',
       detected: 'Receiving practice replies: "we think this was meant for someone else"',
       tta: 50,
       ttm: 120,
       ttr: 26 * 60,
       log: [
-        [60, 'action', 'Called the receiving practice\'s privacy contact; deletion attestation requested', 'comms'],
-        [300, 'event', 'Signed attestation received: email deleted, attachment not opened, not forwarded', 'comms'],
+        [
+          60,
+          'action',
+          "Called the receiving practice's privacy contact; deletion attestation requested",
+          'comms',
+        ],
+        [
+          300,
+          'event',
+          'Signed attestation received: email deleted, attachment not opened, not forwarded',
+          'comms',
+        ],
       ],
       breach: {
         phi: 'yes',
         secured: 'no',
-        fNature: f('low', 'One patient: name, date of birth and a cardiology referral reason. No SSN or financial data.'),
-        fRecipient: f('low', 'Recipient is a HIPAA covered entity (a cardiology practice) obliged to protect PHI.'),
-        fAcquired: f('low', 'Recipient attests the attachment was not opened; only the cover email was read.'),
+        fNature: f(
+          'low',
+          'One patient: name, date of birth and a cardiology referral reason. No SSN or financial data.',
+        ),
+        fRecipient: f(
+          'low',
+          'Recipient is a HIPAA covered entity (a cardiology practice) obliged to protect PHI.',
+        ),
+        fAcquired: f(
+          'low',
+          'Recipient attests the attachment was not opened; only the cover email was read.',
+        ),
         fMitigation: f('low', 'Signed deletion attestation received the same day.'),
         residents: { TN: 1 },
         signedBy: 'P01',
@@ -453,7 +625,7 @@ function specs(): Spec[] {
       sites: ['RCM'],
       matrix: { phi: 'confirmed', records: 212, spread: 'single' },
       summary:
-        'Our billing business associate\'s print run shifted address lines, sending 212 statements to other patients.',
+        "Our billing business associate's print run shifted address lines, sending 212 statements to other patients.",
       workaround: 'Statement run paused until Northgate fixes the merge.',
       detected: 'Northgate Billing Services notifies Cedarline of a misdirected statement mailing',
       tta: 35,
@@ -461,16 +633,32 @@ function specs(): Spec[] {
       ttr: 3 * 24 * 60,
       log: [
         [40, 'decision', 'Pause all Northgate statement runs until the merge fault is fixed', 'ic'],
-        [180, 'event', 'Northgate list received: 212 patients, statements show name, balance and service dates', 'scribe'],
-        [1440, 'decision', 'Breach determination signed: notify 212 patients, log for the annual HHS report', 'ic'],
+        [
+          180,
+          'event',
+          'Northgate list received: 212 patients, statements show name, balance and service dates',
+          'scribe',
+        ],
+        [
+          1440,
+          'decision',
+          'Breach determination signed: notify 212 patients, log for the annual HHS report',
+          'ic',
+        ],
       ],
       pm: {
         state: 'published',
-        wentWell: 'Northgate\'s list identified every affected patient, so letters went out within 30 days.',
+        wentWell: "Northgate's list identified every affected patient, so letters went out within 30 days.",
         wentPoorly: 'Northgate took 18 days to tell us after their own staff spotted the fault.',
         factors: [
-          { category: 'vendor', text: 'The vendor\'s print merge had no check that address and statement belong to the same account.' },
-          { category: 'process', text: 'Our BAA allowed up to 60 days for breach reports, the regulatory maximum.' },
+          {
+            category: 'vendor',
+            text: "The vendor's print merge had no check that address and statement belong to the same account.",
+          },
+          {
+            category: 'process',
+            text: 'Our BAA allowed up to 60 days for breach reports, the regulatory maximum.',
+          },
         ],
         problem: '212 statements went to the wrong patients',
         whys: [
@@ -483,8 +671,24 @@ function specs(): Spec[] {
         lessons: 'Business associate contracts should ask for faster notice than the law allows.',
       },
       actions: [
-        ['Amend the Northgate BAA: breach notice to Cedarline within 5 business days', 'P04', 45, 'P1', 'process', 'done', 52],
-        ['Require a signed sample-print check from Northgate before each run', 'P11', 30, 'P2', 'prevent', 'done', 20],
+        [
+          'Amend the Northgate BAA: breach notice to Cedarline within 5 business days',
+          'P04',
+          45,
+          'P1',
+          'process',
+          'done',
+          52,
+        ],
+        [
+          'Require a signed sample-print check from Northgate before each run',
+          'P11',
+          30,
+          'P2',
+          'prevent',
+          'done',
+          20,
+        ],
       ],
       breach: {
         phi: 'yes',
@@ -492,8 +696,14 @@ function specs(): Spec[] {
         origin: 'business-associate',
         baName: 'Northgate Billing Services',
         baAgent: false,
-        fNature: f('medium', 'Name, address, balance and dates of service. No diagnosis codes, but billing amounts reveal care.'),
-        fRecipient: f('medium', 'Other patients, not covered entities. Most are likely to discard it, but there is no obligation to.'),
+        fNature: f(
+          'medium',
+          'Name, address, balance and dates of service. No diagnosis codes, but billing amounts reveal care.',
+        ),
+        fRecipient: f(
+          'medium',
+          'Other patients, not covered entities. Most are likely to discard it, but there is no obligation to.',
+        ),
         fAcquired: f('high', 'Letters were delivered and opened; several recipients called about them.'),
         fMitigation: f('low', 'Recipients asked to destroy or return the statements; 64 returned.'),
         residents: { NC: 160, SC: 41, TN: 11 },
@@ -509,7 +719,8 @@ function specs(): Spec[] {
       sites: ['AVL'],
       matrix: { spread: 'site' },
       severity: 4,
-      summary: 'Several staff received a request from a lookalike CEO address. No one bought cards; no account compromised.',
+      summary:
+        'Several staff received a request from a lookalike CEO address. No one bought cards; no account compromised.',
       workaround: 'None needed.',
       detected: 'Three staff forward a suspicious "urgent favour" email to the IT help mailbox',
       tta: 95,
@@ -533,14 +744,24 @@ function specs(): Spec[] {
       ttm: 90,
       ttr: 2 * 24 * 60,
       log: [
-        [45, 'action', 'Asked the recipient to delete the email; she agreed but declined to sign anything', 'comms'],
+        [
+          45,
+          'action',
+          'Asked the recipient to delete the email; she agreed but declined to sign anything',
+          'comms',
+        ],
         [180, 'decision', 'Breach: sensitive diagnosis and no signed attestation. Notify the patient.', 'ic'],
       ],
       pm: {
         state: 'published',
         wentWell: 'The recipient called us immediately and the affected patient heard from us the same week.',
         wentPoorly: 'The patient lookup showed two people with the same name and no date of birth.',
-        factors: [{ category: 'technology', text: 'The results email workflow picked a patient by name only, without date of birth.' }],
+        factors: [
+          {
+            category: 'technology',
+            text: 'The results email workflow picked a patient by name only, without date of birth.',
+          },
+        ],
         problem: 'Results went to the wrong patient with the same name',
         whys: [
           'The wrong patient was selected in the email workflow.',
@@ -559,7 +780,10 @@ function specs(): Spec[] {
         phi: 'yes',
         secured: 'no',
         fNature: f('high', 'Lab results with a sensitive diagnosis, name and date of birth.'),
-        fRecipient: f('medium', 'Another patient, not bound by HIPAA. Cooperative but declined to sign an attestation.'),
+        fRecipient: f(
+          'medium',
+          'Another patient, not bound by HIPAA. Cooperative but declined to sign an attestation.',
+        ),
         fAcquired: f('high', 'Recipient opened and read the results.'),
         fMitigation: f('medium', 'Verbal assurance of deletion only.'),
         residents: { NC: 1 },
@@ -574,7 +798,8 @@ function specs(): Spec[] {
       title: 'Intake tablet missing at Greenville',
       sites: ['GVL'],
       matrix: { phi: 'possible', records: 0, spread: 'single' },
-      summary: 'An intake tablet was missing after a busy Saturday clinic. Found two days later in a storage room.',
+      summary:
+        'An intake tablet was missing after a busy Saturday clinic. Found two days later in a storage room.',
       workaround: 'Second tablet used for intake.',
       detected: 'Greenville front desk lead reports an intake tablet missing at closing',
       tta: 2 * 60 + 10,
@@ -582,12 +807,18 @@ function specs(): Spec[] {
       ttr: 50 * 60,
       log: [
         [140, 'action', 'Tablet locked in MDM; lost mode with a call-back message', 'ops'],
-        [2990, 'event', 'Tablet found in the Greenville storage room; MDM shows no unlock since it went missing', 'ops'],
+        [
+          2990,
+          'event',
+          'Tablet found in the Greenville storage room; MDM shows no unlock since it went missing',
+          'ops',
+        ],
       ],
       breach: {
         phi: 'yes',
         secured: 'yes',
-        securedNote: 'iPad with a managed passcode and data protection on; MDM shows it stayed locked from loss until recovery.',
+        securedNote:
+          'iPad with a managed passcode and data protection on; MDM shows it stayed locked from loss until recovery.',
         signedBy: 'P01',
       },
     },
@@ -626,7 +857,12 @@ function specs(): Spec[] {
       ttr: 7 * 60,
       log: [
         [18, 'action', 'Sessions revoked, password reset, MFA method changed to number matching', 'ops'],
-        [120, 'event', 'Mailbox audit: 6 items opened, all internal newsletters; no PHI in the mailbox', 'scribe'],
+        [
+          120,
+          'event',
+          'Mailbox audit: 6 items opened, all internal newsletters; no PHI in the mailbox',
+          'scribe',
+        ],
       ],
       breach: {
         phi: 'no',
@@ -649,7 +885,7 @@ function specs(): Spec[] {
       ttr: 5 * 60 + 15,
       log: [
         [25, 'decision', 'Drive a spare switch from Asheville (75 minutes)', 'ic'],
-        [140, 'event', 'Spare switch installed with last night\'s config backup', 'ops'],
+        [140, 'event', "Spare switch installed with last night's config backup", 'ops'],
       ],
       pm: {
         state: 'published',
@@ -671,8 +907,26 @@ function specs(): Spec[] {
       },
       actions: [
         ['Keep a pre-configured spare switch at each mountain site', 'P01', 30, 'P2', 'respond', 'done', 25],
-        ['Add ventilation to the Boone network closet', 'P08', 45, 'P2', 'prevent', 'done', 60, 'Facilities installed a vent fan.'],
-        ['Add closet temperature to the network monitor', 'P02', 30, 'P3', 'detect', 'wont-do', 35, 'Replaced by the switch refresh, which reports temperature natively.'],
+        [
+          'Add ventilation to the Boone network closet',
+          'P08',
+          45,
+          'P2',
+          'prevent',
+          'done',
+          60,
+          'Facilities installed a vent fan.',
+        ],
+        [
+          'Add closet temperature to the network monitor',
+          'P02',
+          30,
+          'P3',
+          'detect',
+          'wont-do',
+          35,
+          'Replaced by the switch refresh, which reports temperature natively.',
+        ],
       ],
     },
     {
@@ -690,7 +944,14 @@ function specs(): Spec[] {
       tta: 45,
       ttm: 120,
       ttr: 3 * 24 * 60,
-      log: [[150, 'event', 'Number now belongs to a business that could not confirm what happened to the faxes', 'comms']],
+      log: [
+        [
+          150,
+          'event',
+          'Number now belongs to a business that could not confirm what happened to the faxes',
+          'comms',
+        ],
+      ],
       pm: {
         state: 'published',
         wentWell: 'The receiving clinic noticed the gap within a day.',
@@ -706,7 +967,9 @@ function specs(): Spec[] {
         ],
         lessons: 'Every directory needs an owner and a review date.',
       },
-      actions: [['Assign an owner and quarterly review to the fax directory', 'P16', 30, 'P2', 'process', 'done', 28]],
+      actions: [
+        ['Assign an owner and quarterly review to the fax directory', 'P16', 30, 'P2', 'process', 'done', 28],
+      ],
       breach: {
         phi: 'yes',
         secured: 'no',
@@ -767,7 +1030,17 @@ function specs(): Spec[] {
         ],
         lessons: 'Put consumables with a life span on the asset register.',
       },
-      actions: [['Replace UPS batteries at all sites and add replacement dates to the asset register', 'P03', 30, 'P2', 'prevent', 'done', 33]],
+      actions: [
+        [
+          'Replace UPS batteries at all sites and add replacement dates to the asset register',
+          'P03',
+          30,
+          'P2',
+          'prevent',
+          'done',
+          33,
+        ],
+      ],
     },
     {
       key: 'spa-vpn',
@@ -787,7 +1060,9 @@ function specs(): Spec[] {
         [50, 'event', 'Tunnel rekey failures after the firewall firmware update', 'ops'],
         [120, 'action', 'Rekey lifetime aligned on both ends; tunnel stable', 'ops'],
       ],
-      actions: [['Add a VPN tunnel stability check to the post-update checklist', 'P02', -2, 'P3', 'process', 'open']],
+      actions: [
+        ['Add a VPN tunnel stability check to the post-update checklist', 'P02', -2, 'P3', 'process', 'open'],
+      ],
     },
   ];
 }
@@ -806,7 +1081,13 @@ export function buildSeed(seededAt: Date): SeedData {
   const detection = (sp: Spec): number => {
     if (sp.minutesAgo !== undefined) return S - sp.minutesAgo * 60_000;
     const base = new Date(S);
-    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - (sp.daysAgo ?? 0), sp.at?.[0] ?? 9, sp.at?.[1] ?? 0);
+    const d = new Date(
+      base.getFullYear(),
+      base.getMonth(),
+      base.getDate() - (sp.daysAgo ?? 0),
+      sp.at?.[0] ?? 9,
+      sp.at?.[1] ?? 0,
+    );
     return d.getTime();
   };
 
@@ -815,7 +1096,14 @@ export function buildSeed(seededAt: Date): SeedData {
     .sort((a, b) => a.t0 - b.t0);
 
   const perYear = new Map<number, number>();
-  const out: SeedData = { incidents: [], events: [], actions: [], postmortems: [], checks: [], assessments: [] };
+  const out: SeedData = {
+    incidents: [],
+    events: [],
+    actions: [],
+    postmortems: [],
+    checks: [],
+    assessments: [],
+  };
   let actionSeq = 0;
 
   for (const { sp, t0 } of all) {
@@ -842,7 +1130,9 @@ export function buildSeed(seededAt: Date): SeedData {
             : 'resolved'
           : 'closed');
     const closedAt =
-      status === 'closed' && resolvedAt ? iso(Math.min(S - 60_000, Date.parse(resolvedAt) + 3 * 86_400_000)) : null;
+      status === 'closed' && resolvedAt
+        ? iso(Math.min(S - 60_000, Date.parse(resolvedAt) + 3 * 86_400_000))
+        : null;
 
     const incident = stampAll<Incident>(
       {
@@ -850,7 +1140,10 @@ export function buildSeed(seededAt: Date): SeedData {
         title: sp.title,
         type: sp.type,
         severity,
-        severityOverride: severity !== classify(matrix).level ? (sp.overrideReason ?? 'Set by the commander after triage.') : '',
+        severityOverride:
+          severity !== classify(matrix).level
+            ? (sp.overrideReason ?? 'Set by the commander after triage.')
+            : '',
         matrix,
         status,
         sites: sp.sites,
@@ -887,9 +1180,16 @@ export function buildSeed(seededAt: Date): SeedData {
     push(0, 'detected', sp.detected, 'ops');
     push(sp.tta, 'declared', `Declared SEV${severity}: ${sp.title}`, 'ic');
     push(sp.tta, 'role', 'Roles assigned: commander, comms, operations and scribe', 'ic');
-    if (incident.severityOverride) push(sp.tta + 1, 'severity', `Severity set to SEV${severity}. ${incident.severityOverride}`, 'ic');
+    if (incident.severityOverride)
+      push(sp.tta + 1, 'severity', `Severity set to SEV${severity}. ${incident.severityOverride}`, 'ic');
     for (const [min, kind, text, role] of sp.log) {
-      push(min, kind, text, role, kind === 'update' ? (text.toLowerCase().includes('leadership') ? 'leadership' : 'staff') : undefined);
+      push(
+        min,
+        kind,
+        text,
+        role,
+        kind === 'update' ? (text.toLowerCase().includes('leadership') ? 'leadership' : 'staff') : undefined,
+      );
     }
     if (!live) {
       // Updates on cadence while open, at most four.
@@ -897,7 +1197,15 @@ export function buildSeed(seededAt: Date): SeedData {
       const end = ttr ?? sp.tta;
       let k = 0;
       for (let m = sp.tta + 10; m < end && k < 4; m += every, k++) {
-        push(m, 'update', k % 2 === 0 ? `Update to clinic staff: ${sp.workaround}` : `Update to leadership: SEV${severity} ${sp.title}, work continuing.`, 'comms', k % 2 === 0 ? 'staff' : 'leadership');
+        push(
+          m,
+          'update',
+          k % 2 === 0
+            ? `Update to clinic staff: ${sp.workaround}`
+            : `Update to leadership: SEV${severity} ${sp.title}, work continuing.`,
+          'comms',
+          k % 2 === 0 ? 'staff' : 'leadership',
+        );
       }
       if (ttm !== null && !sp.log.some(([, kind, text]) => kind === 'status' && text.includes('Mitigated'))) {
         push(ttm, 'status', 'Status Investigating to Mitigated', 'ic');
@@ -933,7 +1241,15 @@ export function buildSeed(seededAt: Date): SeedData {
       const when = at(sp.tta + Math.max(1, Math.round((span * (k + 1)) / (steps.length + 1))));
       out.checks.push(
         stampAll<RunbookCheck>(
-          { id: checkId(id, st.id), incidentId: id, stepId: st.id, state, by: roles[st.role], at: when, note: '' },
+          {
+            id: checkId(id, st.id),
+            incidentId: id,
+            stepId: st.id,
+            state,
+            by: roles[st.role],
+            at: when,
+            note: '',
+          },
           stamp,
         ),
       );
@@ -1018,11 +1334,12 @@ export function buildSeed(seededAt: Date): SeedData {
       actionSeq++;
       const createdAt = iso(Math.min(S - 60_000, anchor + 86_400_000));
       const due = addDays(localDate(anchor), dueDays);
-      const closed = closedDays !== undefined ? iso(Math.min(S - 60_000, anchor + closedDays * 86_400_000)) : null;
+      const closed =
+        closedDays !== undefined ? iso(Math.min(S - 60_000, anchor + closedDays * 86_400_000)) : null;
       out.actions.push(
         stampAll<ActionItem>(
           {
-            id: `AI-${nth(actionSeq)}`,
+            id: `ACT-${nth(actionSeq)}`,
             incidentId: id,
             title,
             owner,

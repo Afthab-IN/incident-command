@@ -18,7 +18,14 @@ describe('MTTA and MTTR', () => {
   const list = [
     incident({ id: 'A', severity: 1, detectedAt: at(9), declaredAt: at(9, 10), resolvedAt: at(12) }),
     incident({ id: 'B', severity: 1, detectedAt: at(9), declaredAt: at(9, 30), resolvedAt: at(14) }),
-    incident({ id: 'C', severity: 2, detectedAt: at(9), declaredAt: at(9, 5), resolvedAt: null, status: 'mitigated' }),
+    incident({
+      id: 'C',
+      severity: 2,
+      detectedAt: at(9),
+      declaredAt: at(9, 5),
+      resolvedAt: null,
+      status: 'mitigated',
+    }),
   ];
 
   it('averages detection to declaration for every declared incident', () => {

@@ -111,7 +111,8 @@ export interface ActionItem extends Stamped {
   note: string;
 }
 
-export type FactorCategory = 'technology' | 'process' | 'people-load' | 'vendor' | 'detection' | 'environment';
+export type FactorCategory =
+  'technology' | 'process' | 'people-load' | 'vendor' | 'detection' | 'environment';
 
 export interface ContributingFactor {
   category: FactorCategory;

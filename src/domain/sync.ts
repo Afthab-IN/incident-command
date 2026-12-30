@@ -67,7 +67,11 @@ export function stampAll<T extends Stamped>(rec: Omit<T, 'stamps'>, stamp: strin
  * Applies a local edit. A field is written only if this stamp is newer than the one already on the
  * field; an older edit (for example a delayed message) is ignored field by field.
  */
-export function applyPatch<T extends Stamped>(rec: T, patch: Partial<Omit<T, 'id' | 'stamps'>>, stamp: string): T {
+export function applyPatch<T extends Stamped>(
+  rec: T,
+  patch: Partial<Omit<T, 'id' | 'stamps'>>,
+  stamp: string,
+): T {
   const next = { ...rec, stamps: { ...rec.stamps } } as T & Record<string, unknown>;
   for (const [k, v] of Object.entries(patch)) {
     if (META_KEYS.has(k) || v === undefined) continue;

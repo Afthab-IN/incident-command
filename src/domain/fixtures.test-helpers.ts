@@ -43,7 +43,7 @@ export function event(over: Partial<TimelineEvent> = {}): TimelineEvent {
 
 export function action(over: Partial<ActionItem> = {}): ActionItem {
   return {
-    id: 'AI-001',
+    id: 'ACT-001',
     stamps: {},
     incidentId: 'INC-2026-001',
     title: 'Add a second internet circuit at Durham',
@@ -89,8 +89,22 @@ export function postmortem(over: Partial<Postmortem> = {}): Postmortem {
 
 export const PEOPLE: Person[] = [
   { id: 'P1', name: 'Teresa Okonkwo', title: 'IT Director', dept: 'IT', site: 'AVL', phone: 'x2101' },
-  { id: 'P2', name: 'Gwen Halvorsen', title: 'Privacy Officer', dept: 'Leadership', site: 'AVL', phone: 'x2140' },
-  { id: 'P3', name: 'Rafael Dominguez', title: 'Systems Administrator', dept: 'IT', site: 'AVL', phone: 'x2102' },
+  {
+    id: 'P2',
+    name: 'Gwen Halvorsen',
+    title: 'Privacy Officer',
+    dept: 'Leadership',
+    site: 'AVL',
+    phone: 'x2140',
+  },
+  {
+    id: 'P3',
+    name: 'Rafael Dominguez',
+    title: 'Systems Administrator',
+    dept: 'IT',
+    site: 'AVL',
+    phone: 'x2102',
+  },
   { id: 'P4', name: 'Imani Brooks', title: 'IT Support Specialist', dept: 'IT', site: 'CLT', phone: 'x3110' },
 ];
 

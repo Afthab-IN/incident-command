@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ackResult, classify, defaultMatrix, EMPTY_MATRIX, nextUpdateDue, resolveResult, SEVERITY_LEVELS } from './severity';
+import {
+  ackResult,
+  classify,
+  defaultMatrix,
+  EMPTY_MATRIX,
+  nextUpdateDue,
+  resolveResult,
+  SEVERITY_LEVELS,
+} from './severity';
 import type { Incident, SeverityInput, TimelineEvent } from './types';
 
 const m = (over: Partial<SeverityInput>): SeverityInput => ({ ...EMPTY_MATRIX, ...over });
@@ -70,7 +78,11 @@ describe('severity matrix', () => {
 });
 
 describe('response targets', () => {
-  const inc = { severity: 1 as const, detectedAt: '2026-12-30T09:00:00Z', declaredAt: '2026-12-30T09:15:00Z' };
+  const inc = {
+    severity: 1 as const,
+    detectedAt: '2026-12-30T09:00:00Z',
+    declaredAt: '2026-12-30T09:15:00Z',
+  };
 
   it('meets the acknowledge target exactly on the line', () => {
     expect(ackResult(inc)).toEqual({ minutes: 15, target: 15, met: true });
@@ -108,7 +120,11 @@ describe('stakeholder update cadence', () => {
   });
 
   it('restarts with the latest update from this incident only', () => {
-    const events = [upd('2026-12-30T09:40:00Z'), upd('2026-12-30T09:20:00Z'), upd('2026-12-30T11:00:00Z', 'INC-8')];
+    const events = [
+      upd('2026-12-30T09:40:00Z'),
+      upd('2026-12-30T09:20:00Z'),
+      upd('2026-12-30T11:00:00Z', 'INC-8'),
+    ];
     const r = nextUpdateDue(incident, events, Date.parse('2026-12-30T10:30:00Z'));
     expect(r.lastAt).toBe('2026-12-30T09:40:00Z');
     expect(new Date(r.dueAt!).toISOString()).toBe('2026-12-30T10:40:00.000Z');

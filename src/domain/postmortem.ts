@@ -69,7 +69,9 @@ export function draftFields(ctx: DraftContext): DraftFields {
     `${sevLabel(i.severity)} ${TYPES[i.type].noun} affecting ${siteNames(i.sites)}. `,
     `Detected ${formatStamp(i.detectedAt)}, declared ${formatStamp(i.declaredAt)}`,
     i.mitigatedAt ? `, mitigated ${formatStamp(i.mitigatedAt)}` : '',
-    i.resolvedAt ? ` and resolved ${formatStamp(i.resolvedAt)}.` : `. Still ${STATUS_INFO[i.status].label.toLowerCase()}.`,
+    i.resolvedAt
+      ? ` and resolved ${formatStamp(i.resolvedAt)}.`
+      : `. Still ${STATUS_INFO[i.status].label.toLowerCase()}.`,
     i.summary ? ` ${i.summary}` : '',
   ].join('');
 
@@ -142,18 +144,36 @@ export interface LintFinding {
 }
 
 const BLAME: { re: RegExp; suggestion: string }[] = [
-  { re: /\b(blame[sd]?|at fault|fault of)\b/i, suggestion: 'Describe the conditions that allowed it, not who is at fault.' },
-  { re: /\b(careless(ly|ness)?|negligen(t|ce)|reckless(ly)?|lazy|stupid|incompetent|sloppy)\b/i, suggestion: 'Replace judgement words with what happened and why it made sense at the time.' },
-  { re: /\bshould have\b/i, suggestion: 'Hindsight. Ask what information or tooling was missing at that moment.' },
-  { re: /\bhuman error\b/i, suggestion: '"Human error" is where analysis starts, not where it ends. What made the error easy?' },
-  { re: /\bfailed to\b/i, suggestion: 'Say what the system or process did not catch, rather than what a person failed to do.' },
+  {
+    re: /\b(blame[sd]?|at fault|fault of)\b/i,
+    suggestion: 'Describe the conditions that allowed it, not who is at fault.',
+  },
+  {
+    re: /\b(careless(ly|ness)?|negligen(t|ce)|reckless(ly)?|lazy|stupid|incompetent|sloppy)\b/i,
+    suggestion: 'Replace judgement words with what happened and why it made sense at the time.',
+  },
+  {
+    re: /\bshould have\b/i,
+    suggestion: 'Hindsight. Ask what information or tooling was missing at that moment.',
+  },
+  {
+    re: /\bhuman error\b/i,
+    suggestion: '"Human error" is where analysis starts, not where it ends. What made the error easy?',
+  },
+  {
+    re: /\bfailed to\b/i,
+    suggestion: 'Say what the system or process did not catch, rather than what a person failed to do.',
+  },
 ];
 
 /**
  * Blameless language check. Flags judgement words, and any staff name in the analysis sections
  * (names belong on the timeline, not in the causes).
  */
-export function blamelessLint(pm: Pick<Postmortem, 'wentPoorly' | 'factors' | 'whys' | 'lessons'>, people: Person[]): LintFinding[] {
+export function blamelessLint(
+  pm: Pick<Postmortem, 'wentPoorly' | 'factors' | 'whys' | 'lessons'>,
+  people: Person[],
+): LintFinding[] {
   const sections: [string, string][] = [
     ['What went poorly', pm.wentPoorly],
     ...pm.factors.map((f, k): [string, string] => [`Contributing factor ${k + 1}`, f.text]),
@@ -170,10 +190,14 @@ export function blamelessLint(pm: Pick<Postmortem, 'wentPoorly' | 'factors' | 'w
     for (const p of people) {
       const [first, ...rest] = p.name.split(' ');
       const last = rest[rest.length - 1];
-      const hits = [p.name, last && last.length > 3 ? last : null, first && first.length > 3 ? first : null].filter(
-        (x): x is string => !!x,
+      const hits = [
+        p.name,
+        last && last.length > 3 ? last : null,
+        first && first.length > 3 ? first : null,
+      ].filter((x): x is string => !!x);
+      const hit = hits.find((n) =>
+        new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text),
       );
-      const hit = hits.find((n) => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text));
       if (hit) {
         out.push({ field, match: hit, suggestion: 'Refer to the role or the system, not the person.' });
         break;
@@ -207,13 +231,15 @@ export function publishBlockers(pm: Postmortem, actions: ActionItem[], people: P
   if (pm.summary.trim().length < 20) out.push('Write a summary.');
   if (pm.wentWell.trim().length < 10) out.push('Record what went well.');
   if (pm.wentPoorly.trim().length < 10) out.push('Record what went poorly.');
-  if (pm.factors.filter((f) => f.text.trim().length >= 10).length === 0) out.push('Add at least one contributing factor.');
+  if (pm.factors.filter((f) => f.text.trim().length >= 10).length === 0)
+    out.push('Add at least one contributing factor.');
   if (whyDepth(pm.whys) < 3) out.push('Answer at least three of the five whys.');
   const mine = actions.filter((a) => a.incidentId === pm.incidentId);
   if (!mine.length) out.push('Add at least one action item.');
   if (mine.some((a) => !a.owner || !a.due)) out.push('Every action item needs an owner and a due date.');
   const lint = blamelessLint(pm, people);
-  if (lint.length) out.push(`Fix ${lint.length} blameless-language ${lint.length === 1 ? 'finding' : 'findings'}.`);
+  if (lint.length)
+    out.push(`Fix ${lint.length} blameless-language ${lint.length === 1 ? 'finding' : 'findings'}.`);
   return out;
 }
 
@@ -248,7 +274,9 @@ export function toMarkdown(
     '',
     '| Time | +min | Type | What happened |',
     '| --- | ---: | --- | --- |',
-    ...timeline.map((e) => `| ${formatStamp(e.at)} | ${e.offsetMin} | ${e.label} | ${e.text.replace(/\|/g, '/')} |`),
+    ...timeline.map(
+      (e) => `| ${formatStamp(e.at)} | ${e.offsetMin} | ${e.label} | ${e.text.replace(/\|/g, '/')} |`,
+    ),
     '',
     '## What went well',
     pm.wentWell,

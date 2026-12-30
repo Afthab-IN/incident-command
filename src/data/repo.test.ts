@@ -61,7 +61,9 @@ describe('repository (IndexedDB)', () => {
   });
 
   it('refuses an override without a reason and records one with it', async () => {
-    await expect(repo.declare(db, declareInput({ severity: 3 }), as('ic'))).rejects.toThrow(/differs from the matrix/);
+    await expect(repo.declare(db, declareInput({ severity: 3 }), as('ic'))).rejects.toThrow(
+      /differs from the matrix/,
+    );
     const { id, changes } = await repo.declare(
       db,
       declareInput({ severity: 3, overrideReason: 'Recipient is our own billing partner under a BAA.' }),
@@ -73,26 +75,48 @@ describe('repository (IndexedDB)', () => {
 
   it('enforces incident roles', async () => {
     const id = await idOf(SEED_TITLES.ransomware);
-    await expect(repo.changeStatus(db, id, 'mitigated', as('scribe'))).rejects.toThrow(/Only the Incident Commander/);
-    await expect(repo.postUpdate(db, id, 'staff', 'Roanoke remains on downtime procedures until 15:00.', as('ops'))).rejects.toThrow(
-      /Incident Commander or Communications/,
+    await expect(repo.changeStatus(db, id, 'mitigated', as('scribe'))).rejects.toThrow(
+      /Only the Incident Commander/,
     );
-    const c = await repo.postUpdate(db, id, 'staff', 'Roanoke remains on downtime procedures until 15:00.', as('comms'));
+    await expect(
+      repo.postUpdate(db, id, 'staff', 'Roanoke remains on downtime procedures until 15:00.', as('ops')),
+    ).rejects.toThrow(/Incident Commander or Communications/);
+    const c = await repo.postUpdate(
+      db,
+      id,
+      'staff',
+      'Roanoke remains on downtime procedures until 15:00.',
+      as('comms'),
+    );
     expect(c.events[0]?.by).toBe((await db.incidents.get(id))?.comms);
   });
 
   it('will not post an update with unfilled placeholders', async () => {
     const id = await idOf(SEED_TITLES.ransomware);
-    await expect(repo.postUpdate(db, id, 'partners', 'Action requested from you: [describe].', as('comms'))).rejects.toThrow(/placeholder/);
+    await expect(
+      repo.postUpdate(db, id, 'partners', 'Action requested from you: [describe].', as('comms')),
+    ).rejects.toThrow(/placeholder/);
   });
 
   it('logs a backdated quick-add entry under the acting role', async () => {
     const id = await idOf(SEED_TITLES.ransomware);
     const at = new Date(NOW.getTime() - 15 * 60_000);
-    const c = await repo.logEvent(db, id, { kind: 'decision', text: 'Keep Roanoke isolated overnight', at }, as('scribe'));
+    const c = await repo.logEvent(
+      db,
+      id,
+      { kind: 'decision', text: 'Keep Roanoke isolated overnight', at },
+      as('scribe'),
+    );
     const e = c.events[0]!;
-    expect(e).toMatchObject({ kind: 'decision', role: 'scribe', at: at.toISOString(), loggedAt: NOW.toISOString() });
-    await expect(repo.logEvent(db, id, { kind: 'status', text: 'x', at }, as('ic'))).rejects.toThrow(/added by the system/);
+    expect(e).toMatchObject({
+      kind: 'decision',
+      role: 'scribe',
+      at: at.toISOString(),
+      loggedAt: NOW.toISOString(),
+    });
+    await expect(repo.logEvent(db, id, { kind: 'status', text: 'x', at }, as('ic'))).rejects.toThrow(
+      /added by the system/,
+    );
   });
 
   it('moves through the lifecycle and refuses to close a SEV1 without a published postmortem', async () => {
@@ -110,7 +134,9 @@ describe('repository (IndexedDB)', () => {
     const c = await repo.setCheck(db, id, 'rw-evidence', 'done', '', as('scribe'));
     expect(c.puts[0]?.records[0]).toMatchObject({ state: 'done', by: (await db.incidents.get(id))?.scribe });
     expect(c.events[0]?.text).toMatch(/^Done: Preserve evidence/);
-    await expect(repo.setCheck(db, id, 'ld-lock', 'done', '', as('ops'))).rejects.toThrow(/not in this runbook/);
+    await expect(repo.setCheck(db, id, 'ld-lock', 'done', '', as('ops'))).rejects.toThrow(
+      /not in this runbook/,
+    );
   });
 
   it('runs the breach assessment through to a signed determination and notices', async () => {
@@ -145,14 +171,22 @@ describe('repository (IndexedDB)', () => {
 
   it('rejects bad assessment input and future notice dates', async () => {
     const id = await idOf(SEED_TITLES.ransomware);
-    await expect(repo.patchAssessment(db, id, { residents: { Virginia: 5 } }, as('comms'))).rejects.toThrow(/two-letter/);
-    await expect(repo.patchAssessment(db, id, { discoveredOn: '2026-02-30' }, as('comms'))).rejects.toThrow(/valid date/);
-    await expect(repo.recordNotice(db, id, 'individuals', '2027-06-01', as('comms'))).rejects.toThrow(/future/);
+    await expect(repo.patchAssessment(db, id, { residents: { Virginia: 5 } }, as('comms'))).rejects.toThrow(
+      /two-letter/,
+    );
+    await expect(repo.patchAssessment(db, id, { discoveredOn: '2026-02-30' }, as('comms'))).rejects.toThrow(
+      /valid date/,
+    );
+    await expect(repo.recordNotice(db, id, 'individuals', '2027-06-01', as('comms'))).rejects.toThrow(
+      /future/,
+    );
   });
 
   it('refuses notices for a determination that owes none', async () => {
     const id = await idOf(SEED_TITLES.laptop);
-    await expect(repo.recordNotice(db, id, 'individuals', localDate(NOW), as('ic'))).rejects.toThrow(/No notices are owed/);
+    await expect(repo.recordNotice(db, id, 'individuals', localDate(NOW), as('ic'))).rejects.toThrow(
+      /No notices are owed/,
+    );
   });
 
   it('files the annual HHS report for every open small breach in that year', async () => {
@@ -177,11 +211,19 @@ describe('repository (IndexedDB)', () => {
         wentWell: 'LTE backup restored charting within 70 minutes.',
         wentPoorly: 'Phones were down until calls were forwarded.',
         factors: [{ category: 'technology', text: 'Single carrier circuit with no diverse path.' }],
-        whys: ['The carrier fiber was cut.', 'Greenville has one circuit.', 'Budget for a second circuit was deferred.', '', ''],
+        whys: [
+          'The carrier fiber was cut.',
+          'Greenville has one circuit.',
+          'Budget for a second circuit was deferred.',
+          '',
+          '',
+        ],
       },
       as('scribe'),
     );
-    await expect(repo.publishPostmortem(db, id, true, as('scribe'))).rejects.toThrow(/Only the Incident Commander/);
+    await expect(repo.publishPostmortem(db, id, true, as('scribe'))).rejects.toThrow(
+      /Only the Incident Commander/,
+    );
     await repo.publishPostmortem(db, id, true, as('ic'));
     expect((await db.postmortems.get(id))?.state).toBe('published');
     await expect(repo.patchPostmortem(db, id, { lessons: 'x' }, as('ic'))).rejects.toThrow(/locked/);
@@ -192,18 +234,29 @@ describe('repository (IndexedDB)', () => {
   it('tracks an action item from creation to closure', async () => {
     const id = await idOf(SEED_TITLES.greenville);
     await expect(
-      repo.addAction(db, id, { title: 'fix', owner: '', due: '2026-01-01', priority: 'P1', category: 'prevent' }, as('ops')),
+      repo.addAction(
+        db,
+        id,
+        { title: 'fix', owner: '', due: '2026-01-01', priority: 'P1', category: 'prevent' },
+        as('ops'),
+      ),
     ).rejects.toThrow(/owner/);
     const { id: aid } = await repo.addAction(
       db,
       id,
-      { title: 'Second carrier circuit at Greenville', owner: 'P01', due: '2027-02-15', priority: 'P1', category: 'prevent' },
+      {
+        title: 'Second carrier circuit at Greenville',
+        owner: 'P01',
+        due: '2027-02-15',
+        priority: 'P1',
+        category: 'prevent',
+      },
       as('ops'),
     );
-    expect(aid).toMatch(/^AI-\d{3}$/);
+    expect(aid).toMatch(/^ACT-\d{3}$/);
     await expect(repo.setActionStatus(db, aid, 'wont-do', 'no', as('ops'))).rejects.toThrow(/reason/);
     await repo.setActionStatus(db, aid, 'done', '', as('ops'));
-    expect((await db.actions.get(aid))).toMatchObject({ status: 'done', closedAt: NOW.toISOString() });
+    expect(await db.actions.get(aid)).toMatchObject({ status: 'done', closedAt: NOW.toISOString() });
   });
 
   it('keeps both edits when two tabs change different fields of the same incident', async () => {
@@ -217,11 +270,20 @@ describe('repository (IndexedDB)', () => {
       repo.editIncident(db, id, { summary: 'Encryption stopped at ROA-FS01.' }, b),
     ]);
     const stored = await db.incidents.get(id);
-    expect(stored).toMatchObject({ workaround: 'Paper intake; scans via Asheville.', summary: 'Encryption stopped at ROA-FS01.' });
+    expect(stored).toMatchObject({
+      workaround: 'Paper intake; scans via Asheville.',
+      summary: 'Encryption stopped at ROA-FS01.',
+    });
     // A third tab hearing both broadcasts, in either order, ends up with the same record.
     const snap = await repo.loadSnapshot(db);
-    const viaAB = mergeInto(mergeInto(snap.incidents, ca.puts[0]!.records as never), cb.puts[0]!.records as never);
-    const viaBA = mergeInto(mergeInto(snap.incidents, cb.puts[0]!.records as never), ca.puts[0]!.records as never);
+    const viaAB = mergeInto(
+      mergeInto(snap.incidents, ca.puts[0]!.records as never),
+      cb.puts[0]!.records as never,
+    );
+    const viaBA = mergeInto(
+      mergeInto(snap.incidents, cb.puts[0]!.records as never),
+      ca.puts[0]!.records as never,
+    );
     expect(viaAB.find((i) => i.id === id)).toEqual(viaBA.find((i) => i.id === id));
     expect(viaAB.find((i) => i.id === id)).toEqual(stored);
   });
@@ -231,12 +293,24 @@ describe('repository (IndexedDB)', () => {
     const tabA = new HybridClock('tab-a', () => NOW.getTime());
     const tabB = new HybridClock('tab-b', () => NOW.getTime());
     const [ca, cb] = await Promise.all([
-      repo.logEvent(db, id, { kind: 'note', text: 'From tab A', at: NOW }, { role: 'scribe', tick: () => tabA.tick(), now: NOW }),
-      repo.logEvent(db, id, { kind: 'note', text: 'From tab B', at: NOW }, { role: 'ic', tick: () => tabB.tick(), now: NOW }),
+      repo.logEvent(
+        db,
+        id,
+        { kind: 'note', text: 'From tab A', at: NOW },
+        { role: 'scribe', tick: () => tabA.tick(), now: NOW },
+      ),
+      repo.logEvent(
+        db,
+        id,
+        { kind: 'note', text: 'From tab B', at: NOW },
+        { role: 'ic', tick: () => tabB.tick(), now: NOW },
+      ),
     ]);
     const merged = mergeEvents(mergeEvents([], ca.events), cb.events);
     expect(merged.map((e) => e.text).sort()).toEqual(['From tab A', 'From tab B']);
-    const stored = (await db.events.where('incidentId').equals(id).toArray()).filter((e) => e.text.startsWith('From tab'));
+    const stored = (await db.events.where('incidentId').equals(id).toArray()).filter((e) =>
+      e.text.startsWith('From tab'),
+    );
     expect(stored).toHaveLength(2);
   });
 

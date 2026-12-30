@@ -91,13 +91,17 @@ describe('determine: the 164.402 decision', () => {
   it('does not accept a low rating without a written justification', () => {
     const d = determine(make({ ...allLow, fMitigation: { rating: 'low', note: 'ok' } }));
     expect(d.kind).toBe('presumed-breach');
-    if (d.kind === 'presumed-breach') expect(d.missing).toEqual(['Justify "How far the risk was mitigated" in writing']);
+    if (d.kind === 'presumed-breach')
+      expect(d.missing).toEqual(['Justify "How far the risk was mitigated" in writing']);
   });
 
   it('applies the safe harbor for secured PHI only when the method is documented', () => {
     expect(determine(make({ secured: 'yes' })).kind).toBe('open');
     const d = determine(
-      make({ secured: 'yes', securedNote: 'BitLocker XTS-AES 256 verified in MDM; recovery key escrowed, not on the device.' }),
+      make({
+        secured: 'yes',
+        securedNote: 'BitLocker XTS-AES 256 verified in MDM; recovery key escrowed, not on the device.',
+      }),
     );
     expect(d.kind).toBe('secured');
     expect(d.reportable).toBe(false);
@@ -105,7 +109,11 @@ describe('determine: the 164.402 decision', () => {
 
   it('secured PHI wins even if factors were rated high', () => {
     const d = determine(
-      make({ secured: 'yes', securedNote: 'FileVault enabled and verified at last check-in.', fRecipient: { rating: 'high', note: '' } }),
+      make({
+        secured: 'yes',
+        securedNote: 'FileVault enabled and verified at last check-in.',
+        fRecipient: { rating: 'high', note: '' },
+      }),
     );
     expect(d.kind).toBe('secured');
   });
@@ -113,7 +121,10 @@ describe('determine: the 164.402 decision', () => {
   it('applies an exception only with a written reason', () => {
     expect(determine(make({ exception: 'authorized-person' })).kind).toBe('open');
     const d = determine(
-      make({ exception: 'authorized-person', exceptionNote: 'Sent to a Cedarline nurse at another clinic who deleted it.' }),
+      make({
+        exception: 'authorized-person',
+        exceptionNote: 'Sent to a Cedarline nurse at another clinic who deleted it.',
+      }),
     );
     expect(d.kind).toBe('exception');
     if (d.kind === 'exception') expect(d.summary).toContain('164.402(1)(ii)');
@@ -128,9 +139,15 @@ describe('breach clock: notice deadlines', () => {
   });
 
   it('crosses month ends and leap days correctly', () => {
-    expect(obligations(make({ discoveredOn: '2027-12-31' }), '2028-01-01').individuals?.due).toBe('2028-02-29');
-    expect(obligations(make({ discoveredOn: '2028-01-01' }), '2028-01-01').individuals?.due).toBe('2028-03-01');
-    expect(obligations(make({ discoveredOn: '2026-01-31' }), '2026-02-01').individuals?.due).toBe('2026-04-01');
+    expect(obligations(make({ discoveredOn: '2027-12-31' }), '2028-01-01').individuals?.due).toBe(
+      '2028-02-29',
+    );
+    expect(obligations(make({ discoveredOn: '2028-01-01' }), '2028-01-01').individuals?.due).toBe(
+      '2028-03-01',
+    );
+    expect(obligations(make({ discoveredOn: '2026-01-31' }), '2026-02-01').individuals?.due).toBe(
+      '2026-04-01',
+    );
   });
 
   it('routes fewer than 500 to the annual HHS log, due 60 days after the end of the calendar year', () => {
@@ -244,12 +261,12 @@ describe('business associate breaches (164.410)', () => {
     expect(o.baNotice?.status).toBe('late');
   });
 
-  it('starts Cedarline\'s clock when the independent business associate told it', () => {
+  it("starts Cedarline's clock when the independent business associate told it", () => {
     expect(coveredEntityDiscovery(make(ba)).on).toBe('2026-08-21');
     expect(obligations(make(ba), '2026-08-22').individuals?.due).toBe('2026-10-20');
   });
 
-  it('imputes the business associate\'s discovery date when it acts as Cedarline\'s agent', () => {
+  it("imputes the business associate's discovery date when it acts as Cedarline's agent", () => {
     expect(coveredEntityDiscovery(make({ ...ba, baAgent: true })).on).toBe('2026-08-03');
     expect(obligations(make({ ...ba, baAgent: true }), '2026-08-22').individuals?.due).toBe('2026-10-02');
   });

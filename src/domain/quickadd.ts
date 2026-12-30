@@ -16,7 +16,8 @@ export type QuickKind = Extract<EventKind, 'event' | 'decision' | 'action' | 'no
 
 export const QUICK_PREFIX: Record<string, QuickKind> = { e: 'event', d: 'decision', a: 'action', n: 'note' };
 
-export type QuickAddResult = { ok: true; kind: QuickKind; text: string; at: Date } | { ok: false; error: string };
+export type QuickAddResult =
+  { ok: true; kind: QuickKind; text: string; at: Date } | { ok: false; error: string };
 
 const KIND_RE = /^([edan]):\s*/i;
 const CLOCK_RE = /^([01]?\d|2[0-3]):([0-5]\d)\s+/;

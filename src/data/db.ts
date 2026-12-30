@@ -40,4 +40,12 @@ export class IncidentDB extends Dexie {
   }
 }
 
-export const ALL_TABLES = ['meta', 'incidents', 'events', 'actions', 'postmortems', 'checks', 'assessments'] as const;
+export const ALL_TABLES = [
+  'meta',
+  'incidents',
+  'events',
+  'actions',
+  'postmortems',
+  'checks',
+  'assessments',
+] as const;

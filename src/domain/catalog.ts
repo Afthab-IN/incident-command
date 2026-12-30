@@ -1,4 +1,12 @@
-import type { ActionCategory, Audience, EventKind, FactorCategory, IncidentType, Role, Status } from './types';
+import type {
+  ActionCategory,
+  Audience,
+  EventKind,
+  FactorCategory,
+  IncidentType,
+  Role,
+  Status,
+} from './types';
 
 export const SITES: Record<string, { name: string; state: string }> = {
   AVL: { name: 'Asheville (HQ)', state: 'NC' },

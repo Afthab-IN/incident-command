@@ -22,11 +22,16 @@ interface Rec extends Stamped {
   owner: string;
 }
 
-const base = (stamp: string): Rec => stampAll<Rec>({ id: 'R1', title: 'Restore file server', status: 'open', owner: 'P1' }, stamp);
+const base = (stamp: string): Rec =>
+  stampAll<Rec>({ id: 'R1', title: 'Restore file server', status: 'open', owner: 'P1' }, stamp);
 
 describe('hybrid logical clock', () => {
   it('round-trips a stamp', () => {
-    expect(decodeStamp(encodeStamp(1767100000000, 7, 'tab-a'))).toEqual({ ms: 1767100000000, counter: 7, node: 'tab-a' });
+    expect(decodeStamp(encodeStamp(1767100000000, 7, 'tab-a'))).toEqual({
+      ms: 1767100000000,
+      counter: 7,
+      node: 'tab-a',
+    });
   });
 
   it('sorts by time, then counter, then node, as plain strings', () => {
@@ -90,7 +95,11 @@ describe('field-level last writer wins', () => {
     expect(strip(mergeRecords(x, y))).toBe(strip(mergeRecords(y, x)));
     expect(strip(mergeRecords(mergeRecords(x, y), z))).toBe(strip(mergeRecords(x, mergeRecords(y, z))));
     expect(strip(mergeRecords(x, x))).toBe(strip(x));
-    expect(mergeRecords(mergeRecords(x, y), z)).toMatchObject({ status: 'done', owner: 'P2', title: 'Restore and verify file server' });
+    expect(mergeRecords(mergeRecords(x, y), z)).toMatchObject({
+      status: 'done',
+      owner: 'P2',
+      title: 'Restore and verify file server',
+    });
   });
 
   it('refuses to merge different records', () => {
@@ -99,7 +108,10 @@ describe('field-level last writer wins', () => {
 
   it('adds new records and merges known ones by id', () => {
     const r1 = base(encodeStamp(100, 0, 'a'));
-    const r2 = stampAll<Rec>({ id: 'R2', title: 'Rotate keys', status: 'open', owner: 'P1' }, encodeStamp(100, 0, 'a'));
+    const r2 = stampAll<Rec>(
+      { id: 'R2', title: 'Rotate keys', status: 'open', owner: 'P1' },
+      encodeStamp(100, 0, 'a'),
+    );
     const out = mergeInto([r1], [applyPatch(r1, { status: 'done' }, encodeStamp(150, 0, 'b')), r2]);
     expect(out.map((r) => [r.id, r.status])).toEqual([
       ['R1', 'done'],
@@ -141,14 +153,20 @@ describe('timeline merge', () => {
 });
 
 describe('presence', () => {
-  const p = (tab: string, seenAt: number): Presence => ({ tab, personId: 'P1', role: 'ic', incidentId: null, seenAt });
+  const p = (tab: string, seenAt: number): Presence => ({
+    tab,
+    personId: 'P1',
+    role: 'ic',
+    incidentId: null,
+    seenAt,
+  });
 
   it('lists live peers but not this tab or stale tabs', () => {
     const peers = [p('self', 1000), p('b', 1000), p('stale', -20_000), p('a', 900)];
     expect(livePeers(peers, 'self', 5000).map((x) => x.tab)).toEqual(['a', 'b']);
   });
 
-  it('replaces a tab\'s earlier announcement', () => {
+  it("replaces a tab's earlier announcement", () => {
     expect(upsertPresence([p('a', 1), p('b', 1)], p('a', 2))).toEqual([p('b', 1), p('a', 2)]);
   });
 });

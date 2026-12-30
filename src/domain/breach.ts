@@ -107,13 +107,18 @@ const noteOk = (s: string) => s.trim().length >= MIN_NOTE_LENGTH;
  */
 export function determine(a: BreachAssessment): Determination {
   if (a.phi === 'no') {
-    return { kind: 'not-phi', reportable: false, summary: 'No PHI involved. The Breach Notification Rule does not apply.' };
+    return {
+      kind: 'not-phi',
+      reportable: false,
+      summary: 'No PHI involved. The Breach Notification Rule does not apply.',
+    };
   }
   if (a.phi === 'unknown') {
     return {
       kind: 'open',
       reportable: null,
-      summary: 'Not yet known whether PHI is involved. If it is, the 60-day clock runs from the discovery date.',
+      summary:
+        'Not yet known whether PHI is involved. If it is, the 60-day clock runs from the discovery date.',
       missing: ['Confirm whether PHI is involved'],
     };
   }
@@ -156,7 +161,8 @@ export function determine(a: BreachAssessment): Determination {
     return {
       kind: 'breach',
       reportable: true,
-      summary: 'Breach of unsecured PHI. Low probability of compromise cannot be shown, so notification is required.',
+      summary:
+        'Breach of unsecured PHI. Low probability of compromise cannot be shown, so notification is required.',
       reasons: notLow.map(({ f, ans }) => `${f.title}: rated ${ans.rating} (${f.cite})`),
     };
   }
@@ -231,19 +237,24 @@ export function coveredEntityDiscovery(a: BreachAssessment): { on: DateString | 
   }
   return {
     on: a.baNotifiedOn,
-    basis: 'The business associate is an independent contractor, so the clock starts when it notified Cedarline.',
+    basis:
+      'The business associate is an independent contractor, so the clock starts when it notified Cedarline.',
   };
 }
 
 /** Law enforcement delay under 164.412. Returns the date notification may resume. */
 export function holdEnd(a: BreachAssessment): { endsOn: DateString; basis: string } | null {
   if (a.holdKind === 'written' && a.holdUntil) {
-    return { endsOn: a.holdUntil, basis: 'Written statement from law enforcement specifying the delay (164.412(a)).' };
+    return {
+      endsOn: a.holdUntil,
+      basis: 'Written statement from law enforcement specifying the delay (164.412(a)).',
+    };
   }
   if (a.holdKind === 'oral' && a.holdStatedOn) {
     return {
       endsOn: addDays(a.holdStatedOn, ORAL_HOLD_MAX_DAYS),
-      basis: 'Oral statement, documented: delay no longer than 30 days unless a written statement follows (164.412(b)).',
+      basis:
+        'Oral statement, documented: delay no longer than 30 days unless a written statement follows (164.412(b)).',
     };
   }
   return null;

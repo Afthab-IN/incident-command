@@ -18,7 +18,13 @@ describe('overdue', () => {
 });
 
 describe('validation', () => {
-  const ok = { title: 'Alert on certificate expiry', owner: 'P3', due: '2027-01-15', priority: 'P2' as const, category: 'detect' as const };
+  const ok = {
+    title: 'Alert on certificate expiry',
+    owner: 'P3',
+    due: '2027-01-15',
+    priority: 'P2' as const,
+    category: 'detect' as const,
+  };
 
   it('accepts a complete action', () => {
     expect(validateAction(ok, '2026-12-30')).toEqual([]);
@@ -28,7 +34,9 @@ describe('validation', () => {
     expect(validateAction({ ...ok, title: 'fix' }, '2026-12-30')).toHaveLength(1);
     expect(validateAction({ ...ok, owner: '' }, '2026-12-30')).toEqual(['Every action needs one owner.']);
     expect(validateAction({ ...ok, due: '2027-02-30' }, '2026-12-30')).toEqual(['Set a due date.']);
-    expect(validateAction({ ...ok, due: '2026-12-01' }, '2026-12-30')).toEqual(['The due date is in the past.']);
+    expect(validateAction({ ...ok, due: '2026-12-01' }, '2026-12-30')).toEqual([
+      'The due date is in the past.',
+    ]);
   });
 
   it('allows a past due date when editing an existing item', () => {
@@ -47,8 +55,16 @@ describe('transitions', () => {
 
   it("needs a reason to close as won't do", () => {
     expect(transition(action(), 'wont-do', 'x', 'nah').ok).toBe(false);
-    const r = transition(action(), 'wont-do', '2027-01-10T10:00:00.000Z', 'Vendor is replacing the interface engine in Q1.');
-    expect(r.patch).toMatchObject({ status: 'wont-do', note: 'Vendor is replacing the interface engine in Q1.' });
+    const r = transition(
+      action(),
+      'wont-do',
+      '2027-01-10T10:00:00.000Z',
+      'Vendor is replacing the interface engine in Q1.',
+    );
+    expect(r.patch).toMatchObject({
+      status: 'wont-do',
+      note: 'Vendor is replacing the interface engine in Q1.',
+    });
   });
 
   it('refuses a no-op change', () => {
@@ -61,9 +77,21 @@ describe('closure stats', () => {
     const items = [
       action({ id: 'A', due: '2026-12-20', status: 'open' }),
       action({ id: 'B', due: '2027-01-20', status: 'in-progress' }),
-      action({ id: 'C', due: '2026-12-10', status: 'done', createdAt: local(2026, 12, 1), closedAt: local(2026, 12, 9) }),
-      action({ id: 'D', due: '2026-12-10', status: 'done', createdAt: local(2026, 12, 1), closedAt: local(2026, 12, 15) }),
-      action({ id: 'E', status: 'wont-do', closedAt: local(2026, 12, 5), note: 'Replaced by AI-009' }),
+      action({
+        id: 'C',
+        due: '2026-12-10',
+        status: 'done',
+        createdAt: local(2026, 12, 1),
+        closedAt: local(2026, 12, 9),
+      }),
+      action({
+        id: 'D',
+        due: '2026-12-10',
+        status: 'done',
+        createdAt: local(2026, 12, 1),
+        closedAt: local(2026, 12, 15),
+      }),
+      action({ id: 'E', status: 'wont-do', closedAt: local(2026, 12, 5), note: 'Replaced by ACT-009' }),
     ];
     const s = stats(items, '2026-12-30');
     expect(s).toMatchObject({ total: 5, open: 2, overdue: 1, done: 2, wontDo: 1, onTimePct: 50 });
@@ -71,7 +99,17 @@ describe('closure stats', () => {
   });
 
   it('treats an item closed on its due date as on time', () => {
-    const s = stats([action({ due: '2026-12-10', status: 'done', createdAt: local(2026, 12, 1), closedAt: local(2026, 12, 10, 23) })], '2026-12-30');
+    const s = stats(
+      [
+        action({
+          due: '2026-12-10',
+          status: 'done',
+          createdAt: local(2026, 12, 1),
+          closedAt: local(2026, 12, 10, 23),
+        }),
+      ],
+      '2026-12-30',
+    );
     expect(s.onTimePct).toBe(100);
   });
 
@@ -89,6 +127,12 @@ describe('work order', () => {
       action({ id: 'soon-p1', due: '2027-01-05', priority: 'P1' }),
       action({ id: 'overdue', due: '2026-12-20' }),
     ];
-    expect(items.sort(workOrder('2026-12-30')).map((a) => a.id)).toEqual(['overdue', 'soon-p1', 'soon-p2', 'later', 'closed']);
+    expect(items.sort(workOrder('2026-12-30')).map((a) => a.id)).toEqual([
+      'overdue',
+      'soon-p1',
+      'soon-p2',
+      'later',
+      'closed',
+    ]);
   });
 });

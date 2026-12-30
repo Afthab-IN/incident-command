@@ -93,7 +93,11 @@ describe('runbooks', () => {
 });
 
 describe('status update templates', () => {
-  const ctx = { incident: incident({ summary: 'Clinicians cannot open charts.' }), name: nameOf, nextAt: new Date(2026, 11, 1, 15, 30).getTime() };
+  const ctx = {
+    incident: incident({ summary: 'Clinicians cannot open charts.' }),
+    name: nameOf,
+    nextAt: new Date(2026, 11, 1, 15, 30).getTime(),
+  };
 
   it('fills placeholders from the incident', () => {
     const r = render('leadership', ctx);
@@ -111,7 +115,9 @@ describe('status update templates', () => {
   });
 
   it('finds the manual placeholders a template asks the writer to fill', () => {
-    expect(unresolvedPlaceholders(render('partners', ctx).body)).toEqual(['describe, or "none at this time"']);
+    expect(unresolvedPlaceholders(render('partners', ctx).body)).toEqual([
+      'describe, or "none at this time"',
+    ]);
   });
 });
 
@@ -120,6 +126,11 @@ describe('csv', () => {
     expect(csvCell('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`);
     expect(csvCell('a,b')).toBe('"a,b"');
     expect(csvCell(null)).toBe('');
-    expect(toCsv([['id', 'n'], ['A', 1]])).toBe('id,n\r\nA,1\r\n');
+    expect(
+      toCsv([
+        ['id', 'n'],
+        ['A', 1],
+      ]),
+    ).toBe('id,n\r\nA,1\r\n');
   });
 });

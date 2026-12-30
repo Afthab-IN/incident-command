@@ -34,7 +34,8 @@ describe('seed', () => {
   it('puts every timestamp in the past and keeps declarations after detection', () => {
     for (const i of seed.incidents) {
       expect(Date.parse(i.declaredAt)).toBeGreaterThanOrEqual(Date.parse(i.detectedAt));
-      for (const t of [i.mitigatedAt, i.resolvedAt, i.closedAt]) if (t) expect(Date.parse(t)).toBeLessThan(NOW.getTime());
+      for (const t of [i.mitigatedAt, i.resolvedAt, i.closedAt])
+        if (t) expect(Date.parse(t)).toBeLessThan(NOW.getTime());
     }
     for (const e of seed.events) expect(Date.parse(e.at)).toBeLessThanOrEqual(NOW.getTime());
   });
@@ -48,7 +49,8 @@ describe('seed', () => {
 
   it('only uses known people and .example-free plain text', () => {
     const ids = new Set(PEOPLE.map((p) => p.id));
-    for (const i of seed.incidents) for (const r of [i.ic, i.comms, i.ops, i.scribe]) expect(ids.has(r)).toBe(true);
+    for (const i of seed.incidents)
+      for (const r of [i.ic, i.comms, i.ops, i.scribe]) expect(ids.has(r)).toBe(true);
     for (const a of seed.actions) expect(ids.has(a.owner)).toBe(true);
     expect(JSON.stringify(seed)).not.toMatch(/https?:\/\//);
   });
@@ -71,7 +73,7 @@ describe('seed', () => {
     expect(determine(lap).kind).toBe('secured');
   });
 
-  it('logs this year\'s small breaches for the annual HHS report, and has last year\'s already filed', () => {
+  it("logs this year's small breaches for the annual HHS report, and has last year's already filed", () => {
     const small = seed.assessments.filter((a) => {
       const o = obligations(a, localDate(NOW));
       return o.hhs?.route === 'annual';
