@@ -112,7 +112,7 @@ const S: Site[] = [
   { code: 'GVL', x: 276, y: 391, w: 43, d: 31, h: 24 },
   { code: 'SPA', x: 391, y: 390, w: 42, d: 33, h: 24 },
 ];
-export const SEV_COLOR: Record<Severity, string> = { 1: '#fa794d', 2: '#edb169', 3: '#edb169', 4: '#edb169' };
+export const SEV_COLOR: Record<Severity, string> = { 1: '#ff946c', 2: '#edb169', 3: '#edb169', 4: '#edb169' };
 const SILENT = '#8198aa',
   NOTICE = '#b3a5df';
 export function SiteTheatre({

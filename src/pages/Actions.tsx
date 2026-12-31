@@ -157,7 +157,7 @@ export default function Actions() {
         <span className="filterbar-count">{rows.length} shown</span>
       </div>
       {rows.length ? (
-        <div className="tablewrap">
+        <div className="tablewrap" role="region" tabIndex={0} aria-label="Action items table">
           <table className="tbl" data-testid="actions-table">
             <thead>
               <tr>

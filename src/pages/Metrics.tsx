@@ -72,12 +72,48 @@ function Row({
       <th scope="row">{label}</th>
       <td className="num">{s.count}</td>
       <td className="num">{dur(s.mttaMin)}</td>
-      <td className="num">{target ? formatDuration(target.ack) : ''}</td>
+      {target ? <td className="num">{formatDuration(target.ack)}</td> : null}
       <td className="num">{pct(s.ackMetPct)}</td>
       <td className="num">{dur(s.mttrMin)}</td>
-      <td className="num">{target ? formatDuration(target.res) : ''}</td>
+      {target ? <td className="num">{formatDuration(target.res)}</td> : null}
       <td className="num">{pct(s.resolveMetPct)}</td>
     </tr>
+  );
+}
+
+/** Match the desktop comparison as a readable, stacked record on narrow screens. */
+function MobileMetric({
+  label,
+  s,
+  target,
+}: {
+  label: React.ReactNode;
+  s: MetricSummary;
+  target?: { ack: number; res: number };
+}) {
+  return (
+    <li className="rl-mobile-metric">
+      <div className="rl-mobile-metric-title">
+        <h3>{label}</h3>
+        <span>
+          {s.count} {s.count === 1 ? 'incident' : 'incidents'}
+        </span>
+      </div>
+      <dl>
+        <div>
+          <dt>Mean acknowledge</dt>
+          <dd>{dur(s.mttaMin)}</dd>
+          {target ? <dd className="rl-metric-target">Target {formatDuration(target.ack)}</dd> : null}
+          <dd className="rl-metric-met">{pct(s.ackMetPct)} on target</dd>
+        </div>
+        <div>
+          <dt>Mean resolve</dt>
+          <dd>{dur(s.mttrMin)}</dd>
+          {target ? <dd className="rl-metric-target">Target {formatDuration(target.res)}</dd> : null}
+          <dd className="rl-metric-met">{pct(s.resolveMetPct)} on target</dd>
+        </div>
+      </dl>
+    </li>
   );
 }
 
@@ -148,7 +184,7 @@ export default function Metrics() {
 
       <section aria-labelledby="sev-h">
         <h2 id="sev-h">By severity, against targets</h2>
-        <div className="tablewrap">
+        <div className="tablewrap rl-metric-table" role="region" tabIndex={0} aria-labelledby="sev-h">
           <table className="tbl tbl-metrics">
             <thead>
               <tr>
@@ -192,10 +228,24 @@ export default function Metrics() {
             </tbody>
           </table>
         </div>
+        <ul className="rl-mobile-metrics" aria-label="Severity metrics">
+          {([1, 2, 3, 4] as Severity[]).map((k) => (
+            <MobileMetric
+              key={k}
+              label={
+                <>
+                  <SevBadge sev={k} size="sm" /> {SEVERITY_LEVELS[k].name}
+                </>
+              }
+              s={sev[k]}
+              target={{ ack: SEVERITY_LEVELS[k].ackTargetMin, res: SEVERITY_LEVELS[k].resolveTargetMin }}
+            />
+          ))}
+        </ul>
       </section>
       <section aria-labelledby="type-h">
         <h2 id="type-h">By type</h2>
-        <div className="tablewrap">
+        <div className="tablewrap rl-metric-table" role="region" tabIndex={0} aria-labelledby="type-h">
           <table className="tbl tbl-metrics">
             <thead>
               <tr>
@@ -206,14 +256,12 @@ export default function Metrics() {
                 <th scope="col" className="num">
                   MTTA
                 </th>
-                <th scope="col" className="num" />
                 <th scope="col" className="num">
                   Ack met
                 </th>
                 <th scope="col" className="num">
                   MTTR
                 </th>
-                <th scope="col" className="num" />
                 <th scope="col" className="num">
                   Resolve met
                 </th>
@@ -226,6 +274,11 @@ export default function Metrics() {
             </tbody>
           </table>
         </div>
+        <ul className="rl-mobile-metrics" aria-label="Incident type metrics">
+          {INCIDENT_TYPES.map((t) => (
+            <MobileMetric key={t} label={TYPES[t].label} s={types[t]} />
+          ))}
+        </ul>
         <p className="muted">
           Targets:{' '}
           {([1, 2, 3, 4] as Severity[])

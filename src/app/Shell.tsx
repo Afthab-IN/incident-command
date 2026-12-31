@@ -25,7 +25,7 @@ function LiveClock() {
       .formatToParts(d)
       .find((x) => x.type === 'timeZoneName')?.value ?? '';
   return (
-    <div className="liveclock" aria-label="Current time">
+    <div className="liveclock" role="group" aria-label="Current time">
       <Digits
         text={`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
         className="liveclock-time"
@@ -43,13 +43,14 @@ function Ticker() {
     .sort((a, b) => a.severity - b.severity || a.declaredAt.localeCompare(b.declaredAt));
   if (!active.length) {
     return (
-      <div className="ticker ticker-quiet" data-testid="ticker">
+      <section className="ticker ticker-quiet" data-testid="ticker" aria-label="Active incidents">
         <span>No active incidents</span>
-      </div>
+      </section>
     );
   }
   return (
-    <div
+    <section
+      aria-label="Active incidents"
       className={`ticker ${active.some((i) => i.severity === 1) ? 'ticker-sev1' : ''}`}
       data-testid="ticker"
     >
@@ -67,7 +68,7 @@ function Ticker() {
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 

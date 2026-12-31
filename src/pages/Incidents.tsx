@@ -179,7 +179,12 @@ export default function Incidents() {
       </div>
       {rows.length ? (
         <>
-          <div className="tablewrap rl-incidents-table" tabIndex={0} aria-label="Incident register table">
+          <div
+            className="tablewrap rl-incidents-table"
+            role="region"
+            tabIndex={0}
+            aria-label="Incident register table"
+          >
             <table className="tbl tbl-incidents">
               <thead>
                 <tr>

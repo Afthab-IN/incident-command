@@ -388,3 +388,50 @@ test('print media exposes the report and hides operational navigation', async ({
   await page.emulateMedia({ media: 'screen' });
   await expect(page.getByRole('tablist')).toBeVisible();
 });
+
+test('accessible clocks, landmarks and narrow metric records retain their data', async ({ browser }) => {
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 1440, height: 900 },
+  ]) {
+    const context = await browser.newContext({
+      viewport,
+      ...(viewport.width === 375 ? { isMobile: true, hasTouch: true } : {}),
+    });
+    const page = await context.newPage();
+    await ready(page, '/metrics');
+    await expect(page.getByRole('region', { name: 'Active incidents' })).toBeVisible();
+    const liveClock = page.locator('.liveclock-time');
+    await expect(liveClock).not.toHaveAttribute('aria-label', /./);
+    await expect(liveClock.locator('.sr-only')).toHaveText(/\d{2}:\d{2}:\d{2}/);
+    const cards = page.getByRole('list', { name: 'Severity metrics' });
+    const table = page.locator('.rl-metric-table').first();
+    if (viewport.width === 375) {
+      await expect(cards).toBeVisible();
+      await expect(cards.getByRole('listitem')).toHaveCount(4);
+      await expect(cards.getByText('Mean acknowledge').first()).toBeVisible();
+      await expect(cards.getByText('Mean resolve').first()).toBeVisible();
+      await expect(table).toBeHidden();
+      expect(await cards.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    } else {
+      await expect(cards).toBeHidden();
+      await expect(table.getByRole('table')).toBeVisible();
+      expect(
+        await page.locator('section[aria-labelledby="type-h"] th[scope="col"]').allTextContents(),
+      ).not.toContain('');
+    }
+    const phish = await idOf(page, PHISHING_TITLE);
+    await ready(page, `/incidents/${phish}?tab=postmortem`);
+    const timeline = page.getByRole('list', { name: 'Key timeline' });
+    if (viewport.width === 375) {
+      await expect(timeline).toBeVisible();
+      expect(await timeline.getByRole('listitem').count()).toBeGreaterThan(0);
+      expect(await timeline.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    } else {
+      await expect(timeline).toBeHidden();
+      await expect(page.getByRole('region', { name: 'Key timeline (from the incident log)' })).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await context.close();
+  }
+});

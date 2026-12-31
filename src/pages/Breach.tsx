@@ -229,7 +229,12 @@ export default function Breach() {
                     </Btn>
                   ) : null}
                 </div>
-                <div className="tablewrap">
+                <div
+                  className="tablewrap"
+                  role="region"
+                  tabIndex={0}
+                  aria-label="Annual breach report records"
+                >
                   <table className="tbl tbl-compact">
                     <thead>
                       <tr>
@@ -267,7 +272,7 @@ export default function Breach() {
 
       <section aria-labelledby="reg-h">
         <h2 id="reg-h">All assessments</h2>
-        <div className="tablewrap">
+        <div className="tablewrap" role="region" tabIndex={0} aria-label="All breach assessments table">
           <table className="tbl">
             <thead>
               <tr>

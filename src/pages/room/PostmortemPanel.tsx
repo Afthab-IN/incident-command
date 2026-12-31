@@ -332,7 +332,7 @@ export default function PostmortemPanel({ i }: { i: Incident }) {
 
       <section aria-labelledby="pm-tl">
         <h3 id="pm-tl">Key timeline (from the incident log)</h3>
-        <div className="tablewrap">
+        <div className="tablewrap rl-metric-table" role="region" tabIndex={0} aria-labelledby="pm-tl">
           <table className="tbl tbl-compact">
             <thead>
               <tr>
@@ -354,6 +354,21 @@ export default function PostmortemPanel({ i }: { i: Incident }) {
             </tbody>
           </table>
         </div>
+        <ol className="rl-mobile-metrics rl-mobile-timeline" aria-label="Key timeline">
+          {tl.map((e, k) => (
+            <li key={k}>
+              <div className="rl-mobile-timeline-meta">
+                <time dateTime={e.at}>{formatStamp(e.at)}</time>
+                <span>
+                  {e.offsetMin > 0 ? '+' : ''}
+                  {e.offsetMin} min
+                </span>
+              </div>
+              <strong>{e.label}</strong>
+              <p>{e.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <div className="pm-grid">
@@ -404,7 +419,7 @@ export default function PostmortemPanel({ i }: { i: Incident }) {
       <section aria-labelledby="pm-actions" className="pm-actions">
         <h3 id="pm-actions">Action items</h3>
         {actions.length ? (
-          <div className="tablewrap">
+          <div className="tablewrap" role="region" tabIndex={0} aria-labelledby="pm-actions">
             <table className="tbl">
               <thead>
                 <tr>

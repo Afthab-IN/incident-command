@@ -842,7 +842,7 @@
   font-weight: 550;
 }
 .rl-directory button small {
-  color: #8ea4b7;
+  color: #a4bacb;
   font-size: 10px;
 }
 .rl-directory button > span:nth-child(3) {
@@ -1263,7 +1263,7 @@
   line-height: 1.3;
 }
 .rl-event-kind span {
-  color: #899eb1;
+  color: #a4bacb;
   font-weight: 400;
 }
 .rl-event strong {
@@ -3298,5 +3298,100 @@
   }
   .relay-app .roomhead-type {
     margin-left: 8px;
+  }
+}
+
+/* Narrow records preserve the full analysis without a sideways swipe. */
+.rl-mobile-metrics {
+  display: none;
+}
+.relay-app .tablewrap:focus-visible {
+  outline: 2px solid #c0dce9;
+  outline-offset: 3px;
+}
+@media screen and (max-width: 740px) {
+  .relay-app .rl-metric-table {
+    display: none;
+  }
+  .relay-app .rl-mobile-metrics {
+    display: grid;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    gap: 0;
+    border-top: 1px solid #43586a;
+  }
+  .rl-mobile-metric {
+    padding: 14px 0 17px;
+    border-bottom: 1px solid #43586a;
+  }
+  .rl-mobile-metric-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rl-mobile-metric-title h3 {
+    font: 600 15px/1.4 var(--body);
+    margin: 0;
+    color: #e5edf2;
+  }
+  .rl-mobile-metric-title > span {
+    color: #b4c7d5;
+    font-size: 12px;
+  }
+  .rl-mobile-metric dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 12px 0 0;
+    gap: 12px;
+  }
+  .rl-mobile-metric dl > div {
+    padding: 0 10px 0 10px;
+    border-left: 2px solid #506c7f;
+  }
+  .rl-mobile-metric dt,
+  .rl-metric-target {
+    color: #b4c7d5;
+    font-size: 12px;
+  }
+  .rl-mobile-metric dd {
+    margin: 3px 0 0;
+    font-size: 21px;
+    line-height: 1.25;
+    color: #ebf2f7;
+    font-variant-numeric: tabular-nums;
+  }
+  .rl-mobile-metric dd.rl-metric-target,
+  .rl-mobile-metric dd.rl-metric-met {
+    font-size: 12px;
+    color: #b4c7d5;
+  }
+  .rl-mobile-metric dd.rl-metric-met {
+    font-weight: 600;
+    color: #aed3df;
+  }
+  .rl-mobile-timeline li {
+    border-bottom: 1px solid #43586a;
+    padding: 15px 3px;
+  }
+  .rl-mobile-timeline-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #b4c7d5;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .rl-mobile-timeline li strong {
+    font-size: 14px;
+    color: #bcdde7;
+  }
+  .rl-mobile-timeline li p {
+    margin: 5px 0 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
   }
 }
