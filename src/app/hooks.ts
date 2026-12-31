@@ -41,7 +41,7 @@ export function useToday(): string {
 
 export function useTitle(title: string) {
   useEffect(() => {
-    document.title = `${title} | Incident Command`;
+    document.title = `${title} | Relay · Incident Command`;
   }, [title]);
 }
 

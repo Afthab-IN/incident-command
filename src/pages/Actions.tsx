@@ -104,7 +104,7 @@ export default function Actions() {
     <div className="page">
       <PageHead
         title="Action items"
-        sub="Follow-ups from postmortems, tracked to closure. An action without an owner and a date is a wish."
+        sub="Track and close follow-up work from incident postmortems."
         actions={
           <Btn size="sm" onClick={exportCsv}>
             Export CSV
@@ -157,33 +157,50 @@ export default function Actions() {
         <span className="filterbar-count">{rows.length} shown</span>
       </div>
       {rows.length ? (
-        <div className="tablewrap">
-          <table className="tbl" data-testid="actions-table">
-            <thead>
-              <tr>
-                <th scope="col">Action</th>
-                <th scope="col">Incident</th>
-                <th scope="col">Owner</th>
-                <th scope="col">Due</th>
-                <th scope="col">Status</th>
+        <div className="tablewrap rl-record-wrap" role="region" tabIndex={0} aria-label="Action items table">
+          <table className="tbl rl-record-table" role="table" data-testid="actions-table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">
+                  Action
+                </th>
+                <th scope="col" role="columnheader">
+                  Incident
+                </th>
+                <th scope="col" role="columnheader">
+                  Owner
+                </th>
+                <th scope="col" role="columnheader">
+                  Due
+                </th>
+                <th scope="col" role="columnheader">
+                  Status
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {rows.map((a) => (
                 <tr
+                  role="row"
                   key={a.id}
                   className={isOverdue(a, today) ? 'is-overdue' : ''}
                   data-testid={`action-${a.id}`}
                 >
-                  <td>
+                  <td role="cell" className="rl-record-primary">
                     <span className="muted">{a.id}</span> {a.title} <span className="tag">{a.priority}</span>{' '}
                     <span className="tag">{ACTION_CATEGORIES[a.category]}</span>
                     {a.note ? <span className="sub">{a.note}</span> : null}
                   </td>
-                  <td className="nowrap">
+                  <td role="cell" className="nowrap">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Incident
+                    </span>
                     <Link to={`/incidents/${a.incidentId}?tab=postmortem`}>{a.incidentId}</Link>
                   </td>
-                  <td>
+                  <td role="cell">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Owner
+                    </span>
                     {isOpen(a) ? (
                       <select
                         aria-label={`Owner of ${a.id}`}
@@ -205,13 +222,19 @@ export default function Actions() {
                       name(a.owner)
                     )}
                   </td>
-                  <td className="nowrap">
+                  <td role="cell" className="nowrap">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Due
+                    </span>
                     {formatDate(a.due)}
                     {isOverdue(a, today) ? (
                       <span className="overdue-tag">{daysOverdue(a, today)}d overdue</span>
                     ) : null}
                   </td>
-                  <td>
+                  <td role="cell">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Status
+                    </span>
                     {isOpen(a) ? (
                       <select
                         aria-label={`Status of ${a.id}`}

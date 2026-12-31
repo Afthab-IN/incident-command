@@ -4,17 +4,14 @@ import { clockParts } from '../domain/time';
 import type { Severity } from '../domain/types';
 
 export function SevBadge({ sev, size = 'md' }: { sev: Severity; size?: 'sm' | 'md' | 'lg' | 'xl' }) {
-  return (
-    <span className={`sev sev-${sev} sev-${size}`} aria-label={`Severity ${sev}`}>
-      {sevLabel(sev)}
-    </span>
-  );
+  return <span className={`sev sev-${sev} sev-${size}`}>{sevLabel(sev)}</span>;
 }
 
 /** Text with fixed-width digits, so ticking clocks never jitter. */
 export function Digits({ text, className }: { text: string; className?: string }) {
   return (
-    <span className={`digits ${className ?? ''}`} aria-label={text}>
+    <span className={`digits ${className ?? ''}`}>
+      <span className="sr-only">{text}</span>
       {[...text].map((ch, k) => (
         <span key={k} className={/\d/.test(ch) ? 'dg' : 'dp'} aria-hidden="true">
           {ch}

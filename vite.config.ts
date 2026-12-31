@@ -21,6 +21,8 @@ export default defineConfig({
   preview: { port: 5401, strictPort: true, headers: securityHeaders },
   build: {
     target: 'es2022',
+    // Emit font files instead of data URLs to respect font-src 'self'.
+    assetsInlineLimit: 0,
     sourcemap: false,
     rollupOptions: {
       output: {

@@ -135,21 +135,6 @@ export default function Breach() {
           </Btn>
         }
       />
-      <section className="rules" aria-labelledby="rules-h">
-        <h2 id="rules-h" className="sr-only">
-          Notice rules
-        </h2>
-        <ul>
-          {RULES.map((r) => (
-            <li key={r.cite}>
-              <strong>{r.who}</strong>
-              <span>{r.when}</span>
-              <span className="muted">45 CFR {r.cite}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section aria-labelledby="run-h">
         <h2 id="run-h">Clocks running</h2>
         {running.length ? (
@@ -186,6 +171,24 @@ export default function Breach() {
           </Empty>
         )}
       </section>
+
+      <details className="rl-notice-rules">
+        <summary>Notification rules and deadlines</summary>
+        <section className="rules" aria-labelledby="rules-h">
+          <h2 id="rules-h" className="sr-only">
+            Notice rules
+          </h2>
+          <ul>
+            {RULES.map((r) => (
+              <li key={r.cite}>
+                <strong>{r.who}</strong>
+                <span>{r.when}</span>
+                <span className="muted">45 CFR {r.cite}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </details>
 
       <section aria-labelledby="annual-h">
         <h2 id="annual-h">Annual HHS log (breaches under 500)</h2>
@@ -226,29 +229,64 @@ export default function Breach() {
                     </Btn>
                   ) : null}
                 </div>
-                <div className="tablewrap">
-                  <table className="tbl tbl-compact">
-                    <thead>
-                      <tr>
-                        <th scope="col">Incident</th>
-                        <th scope="col">Discovered</th>
-                        <th scope="col" className="num">
+                <div
+                  className="tablewrap rl-record-wrap"
+                  role="region"
+                  tabIndex={0}
+                  aria-label={`Annual breach report records for ${year}`}
+                >
+                  <table className="tbl tbl-compact rl-record-table" role="table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">
+                          Incident
+                        </th>
+                        <th scope="col" role="columnheader">
+                          Discovered
+                        </th>
+                        <th scope="col" role="columnheader" className="num">
                           Individuals
                         </th>
-                        <th scope="col">Individuals notified</th>
-                        <th scope="col">Reported to HHS</th>
+                        <th scope="col" role="columnheader">
+                          Individuals notified
+                        </th>
+                        <th scope="col" role="columnheader">
+                          Reported to HHS
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {list.map(({ inc, a, o }) => (
-                        <tr key={inc.id}>
-                          <td>
-                            <Link to={`/incidents/${inc.id}?tab=breach`}>{inc.id}</Link> {inc.title}
+                        <tr role="row" key={inc.id}>
+                          <td role="cell" className="rl-record-primary">
+                            <Link to={`/incidents/${inc.id}?tab=breach`}>
+                              <span>{inc.id}</span> {inc.title}
+                            </Link>
                           </td>
-                          <td className="nowrap">{formatDate(o.discoveredOn)}</td>
-                          <td className="num">{totalAffected(a)}</td>
-                          <td>{a.sentIndividuals ? formatDate(a.sentIndividuals) : 'Not yet'}</td>
-                          <td>{a.sentHhs ? formatDate(a.sentHhs) : 'Not yet'}</td>
+                          <td role="cell" className="nowrap">
+                            <span className="rl-record-label" aria-hidden="true">
+                              Discovered
+                            </span>
+                            {formatDate(o.discoveredOn)}
+                          </td>
+                          <td role="cell" className="num">
+                            <span className="rl-record-label" aria-hidden="true">
+                              Individuals
+                            </span>
+                            {totalAffected(a)}
+                          </td>
+                          <td role="cell">
+                            <span className="rl-record-label" aria-hidden="true">
+                              Individuals notified
+                            </span>
+                            {a.sentIndividuals ? formatDate(a.sentIndividuals) : 'Not yet'}
+                          </td>
+                          <td role="cell">
+                            <span className="rl-record-label" aria-hidden="true">
+                              Reported to HHS
+                            </span>
+                            {a.sentHhs ? formatDate(a.sentHhs) : 'Not yet'}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -264,35 +302,66 @@ export default function Breach() {
 
       <section aria-labelledby="reg-h">
         <h2 id="reg-h">All assessments</h2>
-        <div className="tablewrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th scope="col">Incident</th>
-                <th scope="col">Discovered</th>
-                <th scope="col">Determination</th>
-                <th scope="col" className="num">
+        <div
+          className="tablewrap rl-record-wrap"
+          role="region"
+          tabIndex={0}
+          aria-label="All breach assessments table"
+        >
+          <table className="tbl rl-record-table" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">
+                  Incident
+                </th>
+                <th scope="col" role="columnheader">
+                  Discovered
+                </th>
+                <th scope="col" role="columnheader">
+                  Determination
+                </th>
+                <th scope="col" role="columnheader" className="num">
                   Individuals
                 </th>
-                <th scope="col">Signed</th>
+                <th scope="col" role="columnheader">
+                  Signed
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {rows.map(({ inc, a, d, o }) => (
-                <tr key={inc.id}>
-                  <td>
-                    <Link to={`/incidents/${inc.id}?tab=breach`}>{inc.id}</Link> {inc.title}
+                <tr role="row" key={inc.id}>
+                  <td role="cell" className="rl-record-primary">
+                    <Link to={`/incidents/${inc.id}?tab=breach`}>
+                      <span>{inc.id}</span> {inc.title}
+                    </Link>
                   </td>
-                  <td className="nowrap">{formatDate(o.discoveredOn)}</td>
-                  <td>
+                  <td role="cell" className="nowrap">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Discovered
+                    </span>
+                    {formatDate(o.discoveredOn)}
+                  </td>
+                  <td role="cell">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Determination
+                    </span>
                     <span
                       className={`det det-${d.reportable === true ? 'breach' : d.reportable === false ? 'clear' : 'open'}`}
                     >
                       {d.kind.replace('-', ' ')}
                     </span>
                   </td>
-                  <td className="num">{totalAffected(a) || ''}</td>
-                  <td>
+                  <td role="cell" className="num">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Individuals
+                    </span>
+                    {totalAffected(a) || ''}
+                  </td>
+                  <td role="cell">
+                    <span className="rl-record-label" aria-hidden="true">
+                      Signed
+                    </span>
                     {a.signedAt ? `${name(a.signedBy)}, ${formatDate(localDate(a.signedAt))}` : 'Not signed'}
                   </td>
                 </tr>

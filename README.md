@@ -1,10 +1,12 @@
-# Incident Command
+# RELAY · Incident Command
 
 A live incident room and postmortem tool for a small healthcare IT team: declare, run, notify under HIPAA, and learn from it.
 
-**Live demo:** https://afthab-incident-command.vercel.app
+**Live demo (published design):** https://afthab-incident-command.vercel.app
 
-![The board: active incidents with running clocks, the Start here panel and the live ticker](docs/screenshots/board.png)
+**RELAY redesign preview:** https://incident-command-git-redesign-syed260801-8454s-projects.vercel.app
+
+The command deck puts the active incident queue, an interactive schematic of the clinic network, the selected incident and recorded event playback in one workspace. The screenshots below are from the redesign preview at 1440 × 900.
 
 Cedarline Health is a fictional outpatient group: 9 clinics across North Carolina, South Carolina, Tennessee and Virginia, a remote revenue-cycle team and 162 staff, covered by HIPAA. Its IT team is three people plus a privacy officer and a communications lead. Incident Command is where they run an incident from the first alert to the published postmortem. All people, vendors, incidents and patient counts in it are invented.
 
@@ -33,11 +35,21 @@ When the file server at a clinic starts encrypting itself at 9 pm, a small IT te
 - **Live across tabs.** Open two tabs, act as a different role in each, and changes appear in the other immediately, with a presence line showing which roles are in which incident.
 - **Demo data.** 21 past and live incidents, including a live SEV1 ransomware incident and a phishing breach with 1,318 affected people across four states. "Reset demo data" in the footer restores it.
 
-| Incident room                                                                               | HIPAA breach assessment                                                                    |
-| :------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------- |
-| ![The live ransomware incident with timeline and roles](docs/screenshots/incident-room.png) | ![A presumed breach with the 60-day clock running](docs/screenshots/breach-assessment.png) |
+## Screenshots
+
+![RELAY command deck with interactive clinic theatre and event replay](docs/screenshots/board.png)
+
+| Incident room                                                                               | HIPAA breach assessment                                                                                 |
+| :------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| ![The live ransomware incident with timeline and roles](docs/screenshots/incident-room.png) | ![A presumed breach with the 60-day notification clock running](docs/screenshots/breach-assessment.png) |
 
 ![The breach clock: every notice deadline, the annual HHS log and the assessment register](docs/screenshots/breach-clock.png)
+
+Mobile layouts at 375 px, with the same metrics and action controls as the desktop application:
+
+| Monthly metrics                                                             | Action items                                                                            |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| ![Monthly series arranged for a phone](docs/screenshots/mobile-metrics.png) | ![Action records with touch-sized status controls](docs/screenshots/mobile-actions.png) |
 
 ## How it works
 

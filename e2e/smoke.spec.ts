@@ -12,7 +12,11 @@ async function ready(page: Page, path = '/') {
 
 async function idOf(page: Page, title: string): Promise<string> {
   await ready(page, `/incidents?q=${encodeURIComponent(title)}`);
-  const href = await page.locator('a.rowlink').filter({ hasText: title }).first().getAttribute('href');
+  const href = await page
+    .locator('a.rowlink:visible, a.rl-archive-title:visible')
+    .filter({ hasText: title })
+    .first()
+    .getAttribute('href');
   const id = href?.match(/INC-\d{4}-\d{3}/)?.[0];
   if (!id) throw new Error(`No incident titled ${title}`);
   return id;
@@ -23,16 +27,17 @@ const tab = (page: Page, name: RegExp) => page.getByRole('tab', { name });
 test('the board explains the tool and the panel can be hidden for good', async ({ page }) => {
   const RANSOMWARE = await idOf(page, RANSOMWARE_TITLE);
   await ready(page);
-  await expect(page.getByRole('heading', { name: 'Start here' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Command deck.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Quick guide' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByTestId(`active-${RANSOMWARE}`)).toContainText(
     'Ransomware on the Roanoke file server',
   );
-  await expect(page.getByTestId('ticker')).toContainText(RANSOMWARE);
-  await page.getByRole('button', { name: 'Hide this panel' }).click();
-  await expect(page.getByRole('heading', { name: 'Start here' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hide this guide' }).click();
+  await expect(page.getByRole('button', { name: 'Quick guide' })).toHaveCount(0);
   await page.reload();
   await expect(page.locator('main h1')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Start here' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Quick guide' })).toHaveCount(0);
 });
 
 test('declaring an incident classifies it with the matrix and opens the room', async ({ page }) => {
@@ -203,7 +208,12 @@ test('two tabs stay in sync and see each other', async ({ context }) => {
 });
 
 test('phone width: no sideways scroll and the menu opens', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const ctx = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
   const page = await ctx.newPage();
   const RANSOMWARE = await idOf(page, RANSOMWARE_TITLE);
   for (const path of [
@@ -222,6 +232,20 @@ test('phone width: no sideways scroll and the menu opens', async ({ browser }) =
     expect(overflow, `${path} scrolls sideways`).toBe(false);
   }
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  for (const link of await page.getByRole('navigation', { name: 'Main' }).getByRole('link').all()) {
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Incidents' }).click();
+  const register = page.getByRole('list', { name: 'Incident register' });
+  await expect(register).toBeVisible();
+  await expect(page.locator('.rl-incidents-table')).toBeHidden();
+  const entry = register.getByRole('listitem').first();
+  await expect(entry.getByRole('link')).toBeVisible();
+  for (const field of ['Detected', 'HIPAA', 'Acknowledge', 'Resolve', 'Postmortem']) {
+    await expect(entry.getByText(field, { exact: true })).toBeVisible();
+  }
+  expect((await entry.getByRole('link').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Breach clock' }).click();
   await expect(page.locator('main h1')).toHaveText('HIPAA breach clock');
@@ -266,4 +290,193 @@ test('production CSP and headers are served with no violations or console errors
     await ready(page, path);
   }
   expect(problems).toEqual([]);
+});
+
+test('site theatre and replay work with the keyboard', async ({ page }) => {
+  await ready(page);
+  const roles = page.getByRole('radiogroup', { name: 'Acting as' });
+  const initial = roles.getByRole('radio', { checked: true });
+  await initial.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(roles.getByRole('radio', { checked: true })).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(initial).toBeFocused();
+  await page.getByRole('button', { name: 'Directory' }).click();
+  await page.getByRole('button', { name: /Asheville/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.rl-site-selected')).toContainText('Asheville');
+  await page.getByRole('button', { name: /^Roanoke ROA/ }).click();
+  await page.getByRole('button', { name: 'Replay', exact: true }).click();
+  const scrubber = page.getByRole('slider', { name: 'Replay recorded events' });
+  await scrubber.focus();
+  await page.keyboard.press('Home');
+  await expect(page.locator('.rl-replay-top')).toContainText('Replay event 1 /');
+  await page.getByRole('button', { name: 'Live', exact: true }).click();
+  await expect(page.locator('.rl-replay-top')).toContainText('Latest recorded event');
+});
+
+test('archive search stays stable while typing, persists in the URL and preserves focus', async ({
+  page,
+}) => {
+  await ready(page, '/incidents');
+  const search = page.getByRole('textbox', { name: 'Search' });
+  await search.pressSequentially('Ransomware', { delay: 45 });
+  await expect(search).toHaveValue('Ransomware');
+  await expect(page.getByTestId('incident-count')).toHaveText('2 shown');
+  await expect(search).toBeFocused();
+  await expect(page).toHaveURL(/q=Ransomware/);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Search' })).toHaveValue('Ransomware');
+  await expect(page.getByTestId('incident-count')).toHaveText('2 shown');
+});
+
+test('room workstreams fit a phone and a wide display and support keyboard selection', async ({
+  browser,
+}) => {
+  for (const viewport of [
+    { width: 375, height: 667 },
+    { width: 2560, height: 1440 },
+  ]) {
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const id = await idOf(page, RANSOMWARE_TITLE);
+    await ready(page, `/incidents/${id}`);
+    const roomTabs = page.getByRole('tablist', { name: 'Incident room' });
+    const timeline = roomTabs.getByRole('tab', { name: /Timeline/ });
+    await timeline.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(roomTabs.getByRole('tab', { name: /Runbook/ })).toBeFocused();
+    await expect(roomTabs.getByRole('tab', { name: /Runbook/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toBeVisible();
+    for (const button of await roomTabs.getByRole('tab').all()) {
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    const dimensions = await page.evaluate(() => {
+      const tabs = document.querySelector('.tabs')!;
+      const stages = Array.from(document.querySelectorAll('.roomhead .stepper li'));
+      const stageLabelsFit = stages.every((stage) => {
+        const range = document.createRange();
+        range.selectNodeContents(stage);
+        return (
+          range.getClientRects().length === 1 && range.getBoundingClientRect().width <= stage.clientWidth
+        );
+      });
+      return {
+        pageFits: document.documentElement.scrollWidth <= innerWidth,
+        tabsFit: tabs.scrollWidth <= tabs.clientWidth + 1,
+        stageLabelsFit,
+      };
+    });
+    expect(dimensions).toEqual({ pageFits: true, tabsFit: true, stageLabelsFit: true });
+    await context.close();
+  }
+});
+
+test('print media exposes the report and hides operational navigation', async ({ page }) => {
+  const PHISHING = await idOf(page, PHISHING_TITLE);
+  await ready(page, `/incidents/${PHISHING}?tab=breach`);
+  await expect(page.getByTestId('verdict')).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByTestId('verdict')).toBeVisible();
+  await expect(page.locator('.top')).toBeHidden();
+  await expect(page.locator('.tabs')).toBeHidden();
+  await expect(page.locator('.relay-app')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.relay-app')).toHaveCSS('color', 'rgb(17, 17, 17)');
+  const pdf = await page.pdf({ format: 'A4', printBackground: false });
+  expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+  expect(pdf.byteLength).toBeGreaterThan(1000);
+  await page.emulateMedia({ media: 'screen' });
+  await expect(page.getByRole('tablist')).toBeVisible();
+});
+
+test('accessible clocks, landmarks and narrow metric records retain their data', async ({ browser }) => {
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 1440, height: 900 },
+  ]) {
+    const context = await browser.newContext({
+      viewport,
+      ...(viewport.width === 375 ? { isMobile: true, hasTouch: true } : {}),
+    });
+    const page = await context.newPage();
+    await ready(page, '/metrics');
+    await expect(page.getByRole('region', { name: 'Active incidents' })).toBeVisible();
+    const liveClock = page.locator('.liveclock-time');
+    await expect(liveClock).not.toHaveAttribute('aria-label', /./);
+    await expect(liveClock.locator('.sr-only')).toHaveText(/\d{2}:\d{2}:\d{2}/);
+    const cards = page.getByRole('list', { name: 'Severity metrics' });
+    const table = page.locator('.rl-metric-table').first();
+    if (viewport.width === 375) {
+      await expect(cards).toBeVisible();
+      for (const series of await page.locator('.rl-month-series').all()) {
+        await expect(series).toBeVisible();
+        await expect(series.getByRole('listitem')).toHaveCount(12);
+        expect(await series.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
+      await expect(cards.getByRole('listitem')).toHaveCount(4);
+      await expect(cards.getByText('Mean acknowledge').first()).toBeVisible();
+      await expect(cards.getByText('Mean resolve').first()).toBeVisible();
+      await expect(table).toBeHidden();
+      expect(await cards.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    } else {
+      await expect(cards).toBeHidden();
+      await expect(table.getByRole('table')).toBeVisible();
+      expect(
+        await page.locator('section[aria-labelledby="type-h"] th[scope="col"]').allTextContents(),
+      ).not.toContain('');
+    }
+    const phish = await idOf(page, PHISHING_TITLE);
+    await ready(page, `/incidents/${phish}?tab=postmortem`);
+    const timeline = page.getByRole('list', { name: 'Key timeline' });
+    if (viewport.width === 375) {
+      await expect(timeline).toBeVisible();
+      expect(await timeline.getByRole('listitem').count()).toBeGreaterThan(0);
+      expect(await timeline.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    } else {
+      await expect(timeline).toBeHidden();
+      await expect(page.getByRole('region', { name: 'Incident timeline table' })).toBeVisible();
+    }
+    if (viewport.width === 375) {
+      for (const route of ['/actions', '/breach', `/incidents/${phish}?tab=postmortem`]) {
+        await ready(page, route);
+        for (const wrap of await page.locator('.rl-record-wrap:visible').all()) {
+          expect(await wrap.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+          const primary = wrap.locator('tbody tr .rl-record-primary').first();
+          await expect(primary).toBeVisible();
+        }
+        for (const overdue of await page.locator('.rl-record-table tbody tr.is-overdue:visible').all()) {
+          await expect(overdue.locator('td').first()).toHaveCSS('box-shadow', 'none');
+          await expect(overdue).toHaveCSS('border-left-width', '3px');
+        }
+        for (const select of await page.locator('.rl-record-table tbody select:visible').all()) {
+          expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        }
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await context.close();
+  }
+});
+
+test('embedded and tablet viewports keep the ticker and archive within the page', async ({ browser }) => {
+  for (const width of [635, 768, 1024]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await ready(page, '/incidents');
+    await page.evaluate(() => document.fonts.ready);
+    const ticker = page.getByRole('region', { name: 'Active incidents' });
+    await expect(ticker.getByRole('link')).toHaveCount(2);
+    for (const link of await ticker.getByRole('link').all()) {
+      const box = (await link.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    const title = page.locator('a.rl-archive-title:visible').first();
+    await expect(title).toBeVisible();
+    expect((await title.boundingBox())!.width).toBeGreaterThan(300);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true);
+    await context.close();
+  }
 });

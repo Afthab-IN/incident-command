@@ -8,7 +8,7 @@ import { useNow } from './hooks';
 import { useStore } from './store';
 
 const NAV = [
-  { to: '/', label: 'Board', end: true },
+  { to: '/', label: 'Command deck', end: true },
   { to: '/incidents', label: 'Incidents' },
   { to: '/breach', label: 'Breach clock' },
   { to: '/actions', label: 'Action items' },
@@ -25,7 +25,7 @@ function LiveClock() {
       .formatToParts(d)
       .find((x) => x.type === 'timeZoneName')?.value ?? '';
   return (
-    <div className="liveclock" aria-label="Current time">
+    <div className="liveclock" role="group" aria-label="Current time">
       <Digits
         text={`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
         className="liveclock-time"
@@ -43,13 +43,14 @@ function Ticker() {
     .sort((a, b) => a.severity - b.severity || a.declaredAt.localeCompare(b.declaredAt));
   if (!active.length) {
     return (
-      <div className="ticker ticker-quiet" data-testid="ticker">
+      <section className="ticker ticker-quiet" data-testid="ticker" aria-label="Active incidents">
         <span>No active incidents</span>
-      </div>
+      </section>
     );
   }
   return (
-    <div
+    <section
+      aria-label="Active incidents"
       className={`ticker ${active.some((i) => i.severity === 1) ? 'ticker-sev1' : ''}`}
       data-testid="ticker"
     >
@@ -67,7 +68,7 @@ function Ticker() {
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
@@ -85,6 +86,21 @@ function RoleSwitcher() {
             type="button"
             role="radio"
             aria-checked={role === r}
+            tabIndex={role === r ? 0 : -1}
+            onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+              e.preventDefault();
+              const index = ROLES.indexOf(r);
+              const direction = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+              const next =
+                e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? ROLES.length - 1
+                    : (index + direction + ROLES.length) % ROLES.length;
+              setRole(ROLES[next]!);
+              e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
+            }}
             className={`roleswitch-btn ${role === r ? 'on' : ''}`}
             onClick={() => setRole(r)}
             title={ROLE_INFO[r].duty}
@@ -122,18 +138,50 @@ export function Shell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const loc = useLocation();
-  useEffect(() => setMenu(false), [loc.pathname]);
+  useEffect(() => {
+    setMenu(false);
+    window.scrollTo(0, 0);
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, [loc.pathname]);
 
   return (
-    <div className="app">
-      <a href="#main" className="skip">
+    <div className={'app relay-app' + (loc.pathname === '/' ? ' relay-home' : '')}>
+      <a
+        href="#main"
+        className="skip"
+        onClick={(e) => {
+          e.preventDefault();
+          const main = document.getElementById('main');
+          main?.focus();
+          main?.scrollIntoView({ block: 'start' });
+        }}
+      >
         Skip to content
       </a>
       <header className="top">
         <Link to="/" className="brand" aria-label="Incident Command home">
-          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path
+                d="M3 18h8l4-10 7 20 4-10h7"
+                stroke="currentColor"
+                strokeWidth="2.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M4 7h6m16 22h6"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                opacity=".45"
+              />
+            </svg>
+          </span>
           <span className="brand-text">
-            <span className="brand-name">Incident Command</span>
+            <span className="brand-name">
+              relay<span className="relay-product">Incident Command</span>
+            </span>
             <span className="brand-org">Cedarline Health IT</span>
           </span>
         </Link>
@@ -152,7 +200,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Menu
         </button>
       </header>
-      <Ticker />
+      {loc.pathname !== '/' && <Ticker />}
       <nav id="mainnav" className={`nav ${menu ? 'nav-open' : ''}`} aria-label="Main">
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive: a }) => (a ? 'on' : '')}>

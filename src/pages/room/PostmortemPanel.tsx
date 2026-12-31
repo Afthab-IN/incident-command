@@ -332,7 +332,12 @@ export default function PostmortemPanel({ i }: { i: Incident }) {
 
       <section aria-labelledby="pm-tl">
         <h3 id="pm-tl">Key timeline (from the incident log)</h3>
-        <div className="tablewrap">
+        <div
+          className="tablewrap rl-metric-table"
+          role="region"
+          tabIndex={0}
+          aria-label="Incident timeline table"
+        >
           <table className="tbl tbl-compact">
             <thead>
               <tr>
@@ -354,6 +359,21 @@ export default function PostmortemPanel({ i }: { i: Incident }) {
             </tbody>
           </table>
         </div>
+        <ol className="rl-mobile-metrics rl-mobile-timeline" aria-label="Key timeline">
+          {tl.map((e, k) => (
+            <li key={k}>
+              <div className="rl-mobile-timeline-meta">
+                <time dateTime={e.at}>{formatStamp(e.at)}</time>
+                <span>
+                  {e.offsetMin > 0 ? '+' : ''}
+                  {e.offsetMin} min
+                </span>
+              </div>
+              <strong>{e.label}</strong>
+              <p>{e.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <div className="pm-grid">
@@ -404,30 +424,61 @@ export default function PostmortemPanel({ i }: { i: Incident }) {
       <section aria-labelledby="pm-actions" className="pm-actions">
         <h3 id="pm-actions">Action items</h3>
         {actions.length ? (
-          <div className="tablewrap">
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th scope="col">Id</th>
-                  <th scope="col">Action</th>
-                  <th scope="col">Owner</th>
-                  <th scope="col">Due</th>
-                  <th scope="col">Status</th>
+          <div
+            className="tablewrap rl-record-wrap"
+            role="region"
+            tabIndex={0}
+            aria-label="Postmortem action items table"
+          >
+            <table className="tbl rl-record-table rl-record-postmortem" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Id
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Action
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Owner
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Due
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Status
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {actions.map((a) => (
-                  <tr key={a.id} className={isOverdue(a, today) ? 'is-overdue' : ''}>
-                    <td className="nowrap">{a.id}</td>
-                    <td>
+                  <tr role="row" key={a.id} className={isOverdue(a, today) ? 'is-overdue' : ''}>
+                    <td role="cell" className="nowrap">
+                      <span className="rl-record-label" aria-hidden="true">
+                        Action ID
+                      </span>
+                      {a.id}
+                    </td>
+                    <td role="cell" className="rl-record-primary">
                       {a.title} <span className="tag">{a.priority}</span>
                     </td>
-                    <td>{name(a.owner)}</td>
-                    <td className="nowrap">
+                    <td role="cell">
+                      <span className="rl-record-label" aria-hidden="true">
+                        Owner
+                      </span>
+                      {name(a.owner)}
+                    </td>
+                    <td role="cell" className="nowrap">
+                      <span className="rl-record-label" aria-hidden="true">
+                        Due
+                      </span>
                       {formatDate(a.due)}
                       {isOverdue(a, today) ? <span className="overdue-tag">Overdue</span> : null}
                     </td>
-                    <td>
+                    <td role="cell">
+                      <span className="rl-record-label" aria-hidden="true">
+                        Status
+                      </span>
                       {a.status === 'open' || a.status === 'in-progress' ? (
                         <select
                           aria-label={`Status of ${a.id}`}
