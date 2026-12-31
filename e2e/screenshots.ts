@@ -19,7 +19,7 @@ test('capture README screenshots', async ({ page }) => {
   const ransomware = await idOf(page, 'Ransomware on the Roanoke file server');
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Start here' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Command deck.' })).toBeVisible();
   await shoot(page, 'board');
 
   await page.goto(`/incidents/${ransomware}`);

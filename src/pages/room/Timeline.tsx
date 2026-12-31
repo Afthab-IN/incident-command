@@ -109,6 +109,21 @@ export function Timeline({ i }: { i: Incident }) {
               type="button"
               role="radio"
               aria-checked={kind === k.kind}
+              tabIndex={kind === k.kind ? 0 : -1}
+              onKeyDown={(e) => {
+                if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key))
+                  return;
+                e.preventDefault();
+                const next =
+                  e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? KINDS.length - 1
+                      : (n + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1) + KINDS.length) %
+                        KINDS.length;
+                setKind(KINDS[next]!.kind);
+                e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
+              }}
               className={kind === k.kind ? 'on' : ''}
               onClick={() => setKind(k.kind)}
               title={`Or start the line with ${k.prefix} (Alt+${n + 1})`}

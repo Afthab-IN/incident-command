@@ -135,21 +135,6 @@ export default function Breach() {
           </Btn>
         }
       />
-      <section className="rules" aria-labelledby="rules-h">
-        <h2 id="rules-h" className="sr-only">
-          Notice rules
-        </h2>
-        <ul>
-          {RULES.map((r) => (
-            <li key={r.cite}>
-              <strong>{r.who}</strong>
-              <span>{r.when}</span>
-              <span className="muted">45 CFR {r.cite}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section aria-labelledby="run-h">
         <h2 id="run-h">Clocks running</h2>
         {running.length ? (
@@ -186,6 +171,24 @@ export default function Breach() {
           </Empty>
         )}
       </section>
+
+      <details className="rl-notice-rules">
+        <summary>Notification rules and deadlines</summary>
+        <section className="rules" aria-labelledby="rules-h">
+          <h2 id="rules-h" className="sr-only">
+            Notice rules
+          </h2>
+          <ul>
+            {RULES.map((r) => (
+              <li key={r.cite}>
+                <strong>{r.who}</strong>
+                <span>{r.when}</span>
+                <span className="muted">45 CFR {r.cite}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </details>
 
       <section aria-labelledby="annual-h">
         <h2 id="annual-h">Annual HHS log (breaches under 500)</h2>

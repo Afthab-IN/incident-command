@@ -2,7 +2,9 @@
 
 A live incident room and postmortem tool for a small healthcare IT team: declare, run, notify under HIPAA, and learn from it.
 
-**Live demo:** https://afthab-incident-command.vercel.app
+**Live demo (original published design):** https://afthab-incident-command.vercel.app
+
+> RELAY is a local redesign review candidate. The screenshots below are the original published design for comparison, not screenshots of this candidate. The final after screenshots have not yet been regenerated.
 
 ![The board: active incidents with running clocks, the Start here panel and the live ticker](docs/screenshots/board.png)
 
@@ -32,6 +34,8 @@ When the file server at a clinic starts encrypting itself at 9 pm, a small IT te
 - **Metrics.** MTTA and MTTR (mean and median), targets met per severity, by type, and monthly bars, over 90 days or 12 months.
 - **Live across tabs.** Open two tabs, act as a different role in each, and changes appear in the other immediately, with a presence line showing which roles are in which incident.
 - **Demo data.** 21 past and live incidents, including a live SEV1 ransomware incident and a phishing breach with 1,318 affected people across four states. "Reset demo data" in the footer restores it.
+
+## Screenshots (original published design)
 
 | Incident room                                                                               | HIPAA breach assessment                                                                    |
 | :------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------- |

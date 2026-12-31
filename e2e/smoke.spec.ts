@@ -12,7 +12,11 @@ async function ready(page: Page, path = '/') {
 
 async function idOf(page: Page, title: string): Promise<string> {
   await ready(page, `/incidents?q=${encodeURIComponent(title)}`);
-  const href = await page.locator('a.rowlink').filter({ hasText: title }).first().getAttribute('href');
+  const href = await page
+    .locator('a.rowlink:visible, a.rl-archive-title:visible')
+    .filter({ hasText: title })
+    .first()
+    .getAttribute('href');
   const id = href?.match(/INC-\d{4}-\d{3}/)?.[0];
   if (!id) throw new Error(`No incident titled ${title}`);
   return id;
@@ -23,16 +27,17 @@ const tab = (page: Page, name: RegExp) => page.getByRole('tab', { name });
 test('the board explains the tool and the panel can be hidden for good', async ({ page }) => {
   const RANSOMWARE = await idOf(page, RANSOMWARE_TITLE);
   await ready(page);
-  await expect(page.getByRole('heading', { name: 'Start here' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Command deck.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Quick guide' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByTestId(`active-${RANSOMWARE}`)).toContainText(
     'Ransomware on the Roanoke file server',
   );
-  await expect(page.getByTestId('ticker')).toContainText(RANSOMWARE);
-  await page.getByRole('button', { name: 'Hide this panel' }).click();
-  await expect(page.getByRole('heading', { name: 'Start here' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hide this guide' }).click();
+  await expect(page.getByRole('button', { name: 'Quick guide' })).toHaveCount(0);
   await page.reload();
   await expect(page.locator('main h1')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Start here' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Quick guide' })).toHaveCount(0);
 });
 
 test('declaring an incident classifies it with the matrix and opens the room', async ({ page }) => {
@@ -203,7 +208,12 @@ test('two tabs stay in sync and see each other', async ({ context }) => {
 });
 
 test('phone width: no sideways scroll and the menu opens', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const ctx = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
   const page = await ctx.newPage();
   const RANSOMWARE = await idOf(page, RANSOMWARE_TITLE);
   for (const path of [
@@ -222,6 +232,20 @@ test('phone width: no sideways scroll and the menu opens', async ({ browser }) =
     expect(overflow, `${path} scrolls sideways`).toBe(false);
   }
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  for (const link of await page.getByRole('navigation', { name: 'Main' }).getByRole('link').all()) {
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Incidents' }).click();
+  const register = page.getByRole('list', { name: 'Incident register' });
+  await expect(register).toBeVisible();
+  await expect(page.locator('.rl-incidents-table')).toBeHidden();
+  const entry = register.getByRole('listitem').first();
+  await expect(entry.getByRole('link')).toBeVisible();
+  for (const field of ['Detected', 'HIPAA', 'Acknowledge', 'Resolve', 'Postmortem']) {
+    await expect(entry.getByText(field, { exact: true })).toBeVisible();
+  }
+  expect((await entry.getByRole('link').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Breach clock' }).click();
   await expect(page.locator('main h1')).toHaveText('HIPAA breach clock');
@@ -266,4 +290,92 @@ test('production CSP and headers are served with no violations or console errors
     await ready(page, path);
   }
   expect(problems).toEqual([]);
+});
+
+test('site theatre and replay work with the keyboard', async ({ page }) => {
+  await ready(page);
+  const roles = page.getByRole('radiogroup', { name: 'Acting as' });
+  const initial = roles.getByRole('radio', { checked: true });
+  await initial.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(roles.getByRole('radio', { checked: true })).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(initial).toBeFocused();
+  await page.getByRole('button', { name: 'Directory' }).click();
+  await page.getByRole('button', { name: /Asheville/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.rl-site-selected')).toContainText('Asheville');
+  await page.getByRole('button', { name: /Roanoke/ }).click();
+  await page.getByRole('button', { name: 'Replay', exact: true }).click();
+  const scrubber = page.getByRole('slider', { name: 'Replay recorded events' });
+  await scrubber.focus();
+  await page.keyboard.press('Home');
+  await expect(page.locator('.rl-replay-top')).toContainText('Replay event 1 /');
+  await page.getByRole('button', { name: 'Live', exact: true }).click();
+  await expect(page.locator('.rl-replay-top')).toContainText('Latest recorded event');
+});
+
+test('archive search stays stable while typing, persists in the URL and preserves focus', async ({
+  page,
+}) => {
+  await ready(page, '/incidents');
+  const search = page.getByRole('textbox', { name: 'Search' });
+  await search.pressSequentially('Ransomware', { delay: 45 });
+  await expect(search).toHaveValue('Ransomware');
+  await expect(page.getByTestId('incident-count')).toHaveText('2 shown');
+  await expect(search).toBeFocused();
+  await expect(page).toHaveURL(/q=Ransomware/);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Search' })).toHaveValue('Ransomware');
+  await expect(page.getByTestId('incident-count')).toHaveText('2 shown');
+});
+
+test('room workstreams fit a phone and a wide display and support keyboard selection', async ({
+  browser,
+}) => {
+  for (const viewport of [
+    { width: 375, height: 667 },
+    { width: 2560, height: 1440 },
+  ]) {
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const id = await idOf(page, RANSOMWARE_TITLE);
+    await ready(page, `/incidents/${id}`);
+    const roomTabs = page.getByRole('tablist', { name: 'Incident room' });
+    const timeline = roomTabs.getByRole('tab', { name: /Timeline/ });
+    await timeline.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(roomTabs.getByRole('tab', { name: /Runbook/ })).toBeFocused();
+    await expect(roomTabs.getByRole('tab', { name: /Runbook/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toBeVisible();
+    for (const button of await roomTabs.getByRole('tab').all()) {
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    const dimensions = await page.evaluate(() => {
+      const tabs = document.querySelector('.tabs')!;
+      return {
+        pageFits: document.documentElement.scrollWidth <= innerWidth,
+        tabsFit: tabs.scrollWidth <= tabs.clientWidth + 1,
+      };
+    });
+    expect(dimensions).toEqual({ pageFits: true, tabsFit: true });
+    await context.close();
+  }
+});
+
+test('print media exposes the report and hides operational navigation', async ({ page }) => {
+  const PHISHING = await idOf(page, PHISHING_TITLE);
+  await ready(page, `/incidents/${PHISHING}?tab=breach`);
+  await expect(page.getByTestId('verdict')).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByTestId('verdict')).toBeVisible();
+  await expect(page.locator('.top')).toBeHidden();
+  await expect(page.locator('.tabs')).toBeHidden();
+  await expect(page.locator('.relay-app')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.relay-app')).toHaveCSS('color', 'rgb(17, 17, 17)');
+  const pdf = await page.pdf({ format: 'A4', printBackground: false });
+  expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+  expect(pdf.byteLength).toBeGreaterThan(1000);
+  await page.emulateMedia({ media: 'screen' });
+  await expect(page.getByRole('tablist')).toBeVisible();
 });

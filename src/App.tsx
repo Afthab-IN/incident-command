@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
 import { Shell } from './app/Shell';
 import { StoreProvider } from './app/store';
 
-const Board = lazy(() => import('./pages/Board'));
+const Board = lazy(() => import('./pages/RelayBoard'));
 const Declare = lazy(() => import('./pages/Declare'));
 const Room = lazy(() => import('./pages/Room'));
 const Incidents = lazy(() => import('./pages/Incidents'));
@@ -13,9 +13,11 @@ const Metrics = lazy(() => import('./pages/Metrics'));
 const Playbooks = lazy(() => import('./pages/Playbooks'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
+const Router = import.meta.env.MODE === 'offline' ? HashRouter : BrowserRouter;
+
 export function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <StoreProvider>
         <Shell>
           <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
@@ -33,6 +35,6 @@ export function App() {
           </Suspense>
         </Shell>
       </StoreProvider>
-    </BrowserRouter>
+    </Router>
   );
 }

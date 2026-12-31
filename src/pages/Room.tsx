@@ -300,24 +300,34 @@ export default function Room() {
   return (
     <div className={`page room room-sev${i.severity} ${live ? 'is-live' : ''}`}>
       <header className="roomhead">
-        <div className="roomhead-sev">
-          <SevBadge sev={i.severity} size="xl" />
-          <Btn
-            size="sm"
-            kind="quiet"
-            disabled={!can(role, 'set-severity')}
-            title={can(role, 'set-severity') ? '' : `Only the ${whoCan('set-severity')} can change severity`}
-            onClick={() => setSevOpen(true)}
-          >
-            Change severity
-          </Btn>
-        </div>
         <div className="roomhead-main">
-          <p className="roomhead-meta">
-            {i.id} | {TYPES[i.type].label} | {siteNames(i.sites)}
-          </p>
-          <h1>{i.title}</h1>
-          <StatusControl i={i} />
+          <div className="roomhead-meta">
+            <Link to="/incidents" className="room-back">
+              Incidents
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span>{i.id}</span>
+            <span className="roomhead-type">
+              {TYPES[i.type].label} · {siteNames(i.sites)}
+            </span>
+          </div>
+          <div className="roomhead-title">
+            <div className="roomhead-sev">
+              <SevBadge sev={i.severity} size="lg" />
+              <Btn
+                size="sm"
+                kind="quiet"
+                disabled={!can(role, 'set-severity')}
+                title={
+                  can(role, 'set-severity') ? '' : `Only the ${whoCan('set-severity')} can change severity`
+                }
+                onClick={() => setSevOpen(true)}
+              >
+                Change severity
+              </Btn>
+            </div>
+            <h1>{i.title}</h1>
+          </div>
         </div>
         <div className="roomhead-clocks">
           {live ? (
@@ -343,6 +353,7 @@ export default function Room() {
             />
           ) : null}
         </div>
+        <StatusControl i={i} />
       </header>
       <p className="actingas" data-testid="acting-as">
         You are acting as <strong>{ROLE_INFO[role].label}</strong> ({name(i[role])}). {ROLE_INFO[role].duty}
@@ -358,6 +369,21 @@ export default function Room() {
                 role="tab"
                 id={`tab-${t.id}`}
                 aria-selected={tab === t.id}
+                tabIndex={tab === t.id ? 0 : -1}
+                onKeyDown={(e) => {
+                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+                  e.preventDefault();
+                  const index = TABS.findIndex((item) => item.id === t.id);
+                  const next =
+                    e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? TABS.length - 1
+                        : (index + (e.key === 'ArrowLeft' ? -1 : 1) + TABS.length) % TABS.length;
+                  const nextTab = TABS[next]!;
+                  setParams(nextTab.id === 'timeline' ? {} : { tab: nextTab.id }, { replace: true });
+                  document.getElementById(`tab-${nextTab.id}`)?.focus();
+                }}
                 aria-controls={`panel-${t.id}`}
                 className={tab === t.id ? 'on' : ''}
                 onClick={() => setParams(t.id === 'timeline' ? {} : { tab: t.id }, { replace: true })}
@@ -366,15 +392,26 @@ export default function Room() {
               </button>
             ))}
           </div>
-          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tabpanel">
-            <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
-              {tab === 'timeline' ? <Timeline i={i} /> : null}
-              {tab === 'runbook' ? <Runbook i={i} /> : null}
-              {tab === 'updates' ? <Updates i={i} /> : null}
-              {tab === 'breach' ? <BreachPanel i={i} /> : null}
-              {tab === 'postmortem' ? <PostmortemPanel i={i} /> : null}
-            </Suspense>
-          </div>
+          {TABS.map((t) => (
+            <div
+              key={t.id}
+              role="tabpanel"
+              id={`panel-${t.id}`}
+              aria-labelledby={`tab-${t.id}`}
+              className="tabpanel"
+              hidden={tab !== t.id}
+            >
+              {tab === t.id ? (
+                <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
+                  {t.id === 'timeline' ? <Timeline i={i} /> : null}
+                  {t.id === 'runbook' ? <Runbook i={i} /> : null}
+                  {t.id === 'updates' ? <Updates i={i} /> : null}
+                  {t.id === 'breach' ? <BreachPanel i={i} /> : null}
+                  {t.id === 'postmortem' ? <PostmortemPanel i={i} /> : null}
+                </Suspense>
+              ) : null}
+            </div>
+          ))}
         </div>
         <Sidebar i={i} />
       </div>

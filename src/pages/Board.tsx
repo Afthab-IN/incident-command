@@ -19,7 +19,7 @@ function StartHere() {
   const breach = data.incidents.find((i) => i.type === 'phishing' && i.status === 'resolved');
   if (data.meta.startHereHidden) return null;
   return (
-    <section className="starthere" aria-labelledby="sh-title">
+    <details className="redesign-guide"><summary>Quick guide</summary><section className="starthere" aria-labelledby="sh-title">
       <h2 id="sh-title">Start here</h2>
       <p className="starthere-lead">
         This is the incident room for Cedarline Health's three-person IT team. When something breaks or leaks,
@@ -52,7 +52,7 @@ function StartHere() {
       <Btn kind="quiet" size="sm" onClick={() => void setStartHereHidden(true)}>
         Hide this panel
       </Btn>
-    </section>
+    </section></details>
   );
 }
 
@@ -127,7 +127,7 @@ export default function Board() {
   const quarter = summarize(within(data.incidents, 90, now));
 
   return (
-    <div className="page board">
+    <div className="page board command-page">
       <h1 className="board-title">
         {active.length
           ? `${active.length} active ${active.length === 1 ? 'incident' : 'incidents'}`
@@ -138,7 +138,7 @@ export default function Board() {
         </span>
       </h1>
       <StartHere />
-      <section aria-labelledby="active-h" className="board-active">
+      <section aria-labelledby="active-h" className="board-active command-active">
         <div className="sectionhead">
           <h2 id="active-h">Active incidents</h2>
         </div>
