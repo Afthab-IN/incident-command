@@ -35,11 +35,13 @@ When the file server at a clinic starts encrypting itself at 9 pm, a small IT te
 - **Live across tabs.** Open two tabs, act as a different role in each, and changes appear in the other immediately, with a presence line showing which roles are in which incident.
 - **Demo data.** 21 past and live incidents, including a live SEV1 ransomware incident and a phishing breach with 1,318 affected people across four states. "Reset demo data" in the footer restores it.
 
-## Screenshots (original published design)
+## Screenshots
 
-| Incident room                                                                               | HIPAA breach assessment                                                                    |
-| :------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------- |
-| ![The live ransomware incident with timeline and roles](docs/screenshots/incident-room.png) | ![A presumed breach with the 60-day clock running](docs/screenshots/breach-assessment.png) |
+![RELAY command deck with interactive clinic theatre and event replay](docs/screenshots/board.png)
+
+| Incident room                                                                               | HIPAA breach assessment                                                                                 |
+| :------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| ![The live ransomware incident with timeline and roles](docs/screenshots/incident-room.png) | ![A presumed breach with the 60-day notification clock running](docs/screenshots/breach-assessment.png) |
 
 ![The breach clock: every notice deadline, the annual HHS log and the assessment register](docs/screenshots/breach-clock.png)
 

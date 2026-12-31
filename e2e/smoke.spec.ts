@@ -353,12 +353,21 @@ test('room workstreams fit a phone and a wide display and support keyboard selec
     }
     const dimensions = await page.evaluate(() => {
       const tabs = document.querySelector('.tabs')!;
+      const stages = Array.from(document.querySelectorAll('.roomhead .stepper li'));
+      const stageLabelsFit = stages.every((stage) => {
+        const range = document.createRange();
+        range.selectNodeContents(stage);
+        return (
+          range.getClientRects().length === 1 && range.getBoundingClientRect().width <= stage.clientWidth
+        );
+      });
       return {
         pageFits: document.documentElement.scrollWidth <= innerWidth,
         tabsFit: tabs.scrollWidth <= tabs.clientWidth + 1,
+        stageLabelsFit,
       };
     });
-    expect(dimensions).toEqual({ pageFits: true, tabsFit: true });
+    expect(dimensions).toEqual({ pageFits: true, tabsFit: true, stageLabelsFit: true });
     await context.close();
   }
 });

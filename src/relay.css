@@ -2994,42 +2994,57 @@
   .relay-app .bigclocks {
     display: block;
     border-top: 1px solid #3b5065;
+    margin-top: 10px;
   }
   .relay-app .bigclocks li {
     border: 0;
-    border-bottom: 1px solid #3b5065;
+    border-bottom: 1px solid #334656;
     background: transparent;
   }
   .relay-app .bigclocks li > a {
     display: grid;
-    grid-template-columns: 90px 112px minmax(0, 1fr);
-    grid-template-areas: 'num unit what' 'num unit inc';
+    grid-template-columns: 104px minmax(0, 1fr) 34px;
+    grid-template-areas: 'num what arrow' 'unit inc arrow';
     align-items: center;
-    gap: 2px 12px;
-    padding: 16px 8px;
-    min-height: 100px;
+    gap: 3px 22px;
+    border: 0;
+    border-left: 3px solid #8e83bd;
+    padding: 13px 18px 13px 16px;
+    min-height: 88px;
     text-align: left;
+    transition: background 140ms ease;
+  }
+  .relay-app .bigclocks li > a::after {
+    content: '↗';
+    grid-area: arrow;
+    font-size: 20px;
+    color: #b5c8d4;
+    text-align: right;
   }
   .relay-app .bigclocks-n {
     grid-area: num;
     font-family: 'IBM Plex Mono', monospace;
     font-weight: 400;
-    font-size: 38px;
-    color: #d8e8ee;
-    line-height: 1.2;
+    font-size: 35px;
+    color: #c6b8ee;
+    line-height: 1;
   }
   .relay-app .bigclocks-unit {
     grid-area: unit;
-    font-size: 13px;
+    font-family: var(--body);
+    font-size: 12px;
     color: #bacbd6;
     text-transform: none;
     letter-spacing: 0;
   }
   .relay-app .bigclocks-what {
     grid-area: what;
-    font-size: 18px;
+    font-family: var(--body);
+    font-size: 19px;
     color: #e6edf0;
     font-weight: 600;
+    margin: 0;
+    text-transform: none;
   }
   .relay-app .bigclocks-inc {
     grid-area: inc;
@@ -3038,14 +3053,21 @@
     letter-spacing: 0;
     text-transform: none;
   }
+  .relay-app .bigclocks li.is-overdue > a {
+    border-left-color: #ff986f;
+  }
   .relay-app .bigclocks li.is-overdue .bigclocks-n,
   .relay-app .bigclocks li.is-overdue .bigclocks-unit {
     color: #ffb995;
   }
+  .relay-app .bigclocks li.is-soon > a {
+    border-left-color: #f0d18d;
+  }
   .relay-app .bigclocks li.is-soon .bigclocks-n {
     color: #f0d18d;
   }
-  .relay-app .bigclocks li > a:hover {
+  .relay-app .bigclocks li > a:hover,
+  .relay-app .bigclocks li > a:focus-visible {
     background: #1c303f;
   }
   .relay-app .verdict {
@@ -3121,7 +3143,11 @@
     min-height: 44px;
   }
   .relay-app .roomhead .stepper li {
-    font-size: 10px;
+    font-size: clamp(9px, 2.55vw, 10px);
+    padding-right: 0;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    overflow-wrap: normal;
   }
   .relay-app .roomhead-clocks {
     gap: 0;
@@ -3157,10 +3183,11 @@
     font-size: 14px;
   }
   .relay-app .bigclocks li > a {
-    grid-template-columns: 80px minmax(0, 1fr);
-    grid-template-areas: 'num what' 'unit inc';
-    gap: 5px 12px;
-    min-height: 100px;
+    grid-template-columns: 57px minmax(0, 1fr) 16px;
+    grid-template-areas: 'num what arrow' 'unit inc arrow';
+    gap: 5px 10px;
+    padding: 13px 7px 13px 10px;
+    min-height: 94px;
     align-items: start;
   }
   .relay-app .bigclocks-n {
