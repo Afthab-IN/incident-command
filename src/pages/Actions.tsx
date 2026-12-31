@@ -104,7 +104,7 @@ export default function Actions() {
     <div className="page">
       <PageHead
         title="Action items"
-        sub="Follow-ups from postmortems, tracked to closure. An action without an owner and a date is a wish."
+        sub="Track and close follow-up work from incident postmortems."
         actions={
           <Btn size="sm" onClick={exportCsv}>
             Export CSV

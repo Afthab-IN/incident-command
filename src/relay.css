@@ -3490,3 +3490,55 @@
     grid-column: 1 / -1;
   }
 }
+
+.rl-month-series {
+  display: none;
+}
+@media screen and (max-width: 740px) {
+  .relay-app .metrics .chart > svg {
+    display: none;
+  }
+  .relay-app .metrics .chart figcaption {
+    font: 600 16px/1.35 var(--body);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .relay-app .rl-month-series {
+    display: grid;
+    grid-template-rows: repeat(6, auto);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    column-gap: 20px;
+    row-gap: 10px;
+    list-style: none;
+    padding: 3px 0 5px;
+    margin: 0;
+  }
+  .rl-month-series li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    font-size: 12px;
+    color: #b4c7d5;
+    align-items: center;
+    gap: 4px 6px;
+    min-width: 0;
+  }
+  .rl-month-series li > strong {
+    color: #e5edf2;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rl-month-track {
+    grid-column: 1 / -1;
+    background: #344758;
+    height: 6px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .rl-month-track > span {
+    display: block;
+    height: 100%;
+    background: #ff946c;
+    border-radius: 2px;
+  }
+}

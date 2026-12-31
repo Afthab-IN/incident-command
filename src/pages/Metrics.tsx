@@ -53,6 +53,17 @@ function Bars({
           );
         })}
       </svg>
+      <ol className="rl-month-series" aria-label={title}>
+        {data.map((d) => (
+          <li key={d.label}>
+            <span>{d.label}</span>
+            <strong>{d.value === null ? 'None' : format(d.value)}</strong>
+            <span className="rl-month-track" aria-hidden="true">
+              <span style={{ width: `${((d.value ?? 0) / max) * 100}%` }} />
+            </span>
+          </li>
+        ))}
+      </ol>
       <p className="chart-unit">{unit}</p>
     </figure>
   );

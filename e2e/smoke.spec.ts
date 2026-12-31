@@ -408,6 +408,11 @@ test('accessible clocks, landmarks and narrow metric records retain their data',
     const table = page.locator('.rl-metric-table').first();
     if (viewport.width === 375) {
       await expect(cards).toBeVisible();
+      for (const series of await page.locator('.rl-month-series').all()) {
+        await expect(series).toBeVisible();
+        await expect(series.getByRole('listitem')).toHaveCount(12);
+        expect(await series.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
       await expect(cards.getByRole('listitem')).toHaveCount(4);
       await expect(cards.getByText('Mean acknowledge').first()).toBeVisible();
       await expect(cards.getByText('Mean resolve').first()).toBeVisible();

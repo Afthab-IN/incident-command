@@ -375,7 +375,7 @@ export default function RelayBoard() {
                 {Object.entries(SITES).map(([code, s]) => {
                   const si = active.filter((i) => i.sites.includes(code)),
                     notice = noticeSites.has(code);
-                  const color = si[0] ? SEV_COLOR[si[0].severity] : notice ? '#b3a5df' : '#8299ae';
+                  const color = si[0] ? SEV_COLOR[si[0].severity] : notice ? '#b3a5df' : '#a4bacb';
                   return (
                     <button key={code} aria-pressed={site === code} onClick={() => selectSite(code)}>
                       <span
