@@ -45,6 +45,12 @@ When the file server at a clinic starts encrypting itself at 9 pm, a small IT te
 
 ![The breach clock: every notice deadline, the annual HHS log and the assessment register](docs/screenshots/breach-clock.png)
 
+Mobile layouts at 375 px, with the same metrics and action controls as the desktop application:
+
+| Monthly metrics                                                             | Action items                                                                            |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| ![Monthly series arranged for a phone](docs/screenshots/mobile-metrics.png) | ![Action records with touch-sized status controls](docs/screenshots/mobile-actions.png) |
+
 ## How it works
 
 Everything runs in the browser. There is no server and no account. On first visit the app builds the demo dataset relative to today, stores it in IndexedDB, and every change goes through a small repository that checks permissions, validates input and writes timeline events in one transaction.
