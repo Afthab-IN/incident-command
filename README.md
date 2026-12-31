@@ -1,12 +1,12 @@
-# Incident Command
+# RELAY · Incident Command
 
 A live incident room and postmortem tool for a small healthcare IT team: declare, run, notify under HIPAA, and learn from it.
 
-**Live demo (original published design):** https://afthab-incident-command.vercel.app
+**Live demo (published design):** https://afthab-incident-command.vercel.app
 
-> RELAY is a local redesign review candidate. The screenshots below are the original published design for comparison, not screenshots of this candidate. The final after screenshots have not yet been regenerated.
+**RELAY redesign preview:** https://incident-command-git-redesign-syed260801-8454s-projects.vercel.app
 
-![The board: active incidents with running clocks, the Start here panel and the live ticker](docs/screenshots/board.png)
+The command deck puts the active incident queue, an interactive schematic of the clinic network, the selected incident and recorded event playback in one workspace. The screenshots below are from the redesign preview at 1440 × 900.
 
 Cedarline Health is a fictional outpatient group: 9 clinics across North Carolina, South Carolina, Tennessee and Virginia, a remote revenue-cycle team and 162 staff, covered by HIPAA. Its IT team is three people plus a privacy officer and a communications lead. Incident Command is where they run an incident from the first alert to the published postmortem. All people, vendors, incidents and patient counts in it are invented.
 
