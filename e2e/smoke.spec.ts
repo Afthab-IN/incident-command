@@ -305,7 +305,7 @@ test('site theatre and replay work with the keyboard', async ({ page }) => {
   await page.getByRole('button', { name: /Asheville/ }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.rl-site-selected')).toContainText('Asheville');
-  await page.getByRole('button', { name: /Roanoke/ }).click();
+  await page.getByRole('button', { name: /^Roanoke ROA/ }).click();
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
   const scrubber = page.getByRole('slider', { name: 'Replay recorded events' });
   await scrubber.focus();
