@@ -3549,3 +3549,34 @@
     border-radius: 2px;
   }
 }
+
+/* Keep the accessible clock text inside its scrolling and grid contexts. */
+.relay-app .digits,
+.relay-app .ticker {
+  position: relative;
+}
+
+/* The incident ticker becomes a readable list in the embedded and tablet layouts. */
+@media (min-width: 601px) and (max-width: 1100px) {
+  .relay-app .ticker {
+    display: block;
+    overflow: visible;
+  }
+  .relay-app .ticker-head {
+    display: none;
+  }
+  .relay-app .ticker ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(500px, 100%), 1fr));
+  }
+  .relay-app .ticker li {
+    min-width: 0;
+  }
+  .relay-app .ticker li a {
+    flex-wrap: wrap;
+    white-space: normal;
+    row-gap: 4px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #304355;
+  }
+}

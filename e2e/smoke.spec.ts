@@ -457,3 +457,26 @@ test('accessible clocks, landmarks and narrow metric records retain their data',
     await context.close();
   }
 });
+
+test('embedded and tablet viewports keep the ticker and archive within the page', async ({ browser }) => {
+  for (const width of [635, 768, 1024]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await ready(page, '/incidents');
+    await page.evaluate(() => document.fonts.ready);
+    const ticker = page.getByRole('region', { name: 'Active incidents' });
+    await expect(ticker.getByRole('link')).toHaveCount(2);
+    for (const link of await ticker.getByRole('link').all()) {
+      const box = (await link.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    const title = page.locator('a.rl-archive-title:visible').first();
+    await expect(title).toBeVisible();
+    expect((await title.boundingBox())!.width).toBeGreaterThan(300);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true);
+    await context.close();
+  }
+});
