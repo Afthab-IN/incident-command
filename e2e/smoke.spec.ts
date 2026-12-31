@@ -429,7 +429,20 @@ test('accessible clocks, landmarks and narrow metric records retain their data',
       expect(await timeline.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     } else {
       await expect(timeline).toBeHidden();
-      await expect(page.getByRole('region', { name: 'Key timeline (from the incident log)' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Incident timeline table' })).toBeVisible();
+    }
+    if (viewport.width === 375) {
+      for (const route of ['/actions', '/breach', `/incidents/${phish}?tab=postmortem`]) {
+        await ready(page, route);
+        for (const wrap of await page.locator('.rl-record-wrap:visible').all()) {
+          expect(await wrap.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+          const primary = wrap.locator('tbody tr .rl-record-primary').first();
+          await expect(primary).toBeVisible();
+        }
+        for (const select of await page.locator('.rl-record-table tbody select:visible').all()) {
+          expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        }
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await context.close();

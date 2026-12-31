@@ -184,7 +184,12 @@ export default function Metrics() {
 
       <section aria-labelledby="sev-h">
         <h2 id="sev-h">By severity, against targets</h2>
-        <div className="tablewrap rl-metric-table" role="region" tabIndex={0} aria-labelledby="sev-h">
+        <div
+          className="tablewrap rl-metric-table"
+          role="region"
+          tabIndex={0}
+          aria-label="Severity comparison table"
+        >
           <table className="tbl tbl-metrics">
             <thead>
               <tr>
@@ -245,7 +250,12 @@ export default function Metrics() {
       </section>
       <section aria-labelledby="type-h">
         <h2 id="type-h">By type</h2>
-        <div className="tablewrap rl-metric-table" role="region" tabIndex={0} aria-labelledby="type-h">
+        <div
+          className="tablewrap rl-metric-table"
+          role="region"
+          tabIndex={0}
+          aria-label="Incident type comparison table"
+        >
           <table className="tbl tbl-metrics">
             <thead>
               <tr>

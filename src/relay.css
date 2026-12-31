@@ -3395,3 +3395,98 @@
     overflow-wrap: anywhere;
   }
 }
+
+.rl-record-label {
+  display: none;
+}
+@media screen and (max-width: 740px) {
+  .relay-app .rl-record-wrap {
+    overflow: visible;
+    border: 0;
+    margin-bottom: 20px;
+  }
+  .relay-app .rl-record-table,
+  .relay-app .rl-record-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .relay-app .rl-record-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .relay-app .rl-record-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    border-top: 1px solid #43586a;
+    padding: 16px 4px 19px;
+    background: transparent;
+  }
+  .relay-app .rl-record-table tbody tr:last-child {
+    border-bottom: 1px solid #43586a;
+  }
+  .relay-app .rl-record-table tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .relay-app .rl-record-table .rl-record-primary {
+    grid-column: 1 / -1;
+    color: #e5edf2;
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 1.45;
+  }
+  .relay-app .rl-record-table .rl-record-primary a {
+    display: block;
+    min-height: 44px;
+    padding-block: 4px;
+    color: #c6e4ee;
+  }
+  .relay-app .rl-record-table .rl-record-primary a > span {
+    display: block;
+    color: #9db7c9;
+    font: 400 11px/1.25 var(--mono, monospace);
+    margin-bottom: 4px;
+  }
+  .relay-app .rl-record-label {
+    display: block;
+    margin: 0 0 5px;
+    color: #afc4d1;
+    font: 500 12px/1.2 var(--body);
+  }
+  .relay-app .rl-record-table td select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .relay-app .rl-record-table td > a:not(.rl-record-primary a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .relay-app .rl-record-table .sub,
+  .relay-app .rl-record-table .overdue-tag {
+    white-space: normal;
+  }
+  .relay-app .rl-record-table .tag,
+  .relay-app .rl-record-table .det {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .relay-app .rl-record-postmortem tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+}
