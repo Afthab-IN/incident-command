@@ -290,7 +290,7 @@
 }
 .rl-heading p > span {
   margin: 0 4px;
-  color: #597188;
+  color: #8fa5b8;
 }
 .rl-summary {
   display: flex;
@@ -3429,6 +3429,13 @@
   }
   .relay-app .rl-record-table tbody tr:last-child {
     border-bottom: 1px solid #43586a;
+  }
+  .relay-app .rl-record-table tbody tr.is-overdue {
+    border-left: 3px solid var(--orange);
+    padding-left: 11px;
+  }
+  .relay-app .rl-record-table tbody tr.is-overdue td:first-child {
+    box-shadow: none;
   }
   .relay-app .rl-record-table tbody td {
     min-width: 0;

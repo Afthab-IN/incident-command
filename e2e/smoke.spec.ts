@@ -444,6 +444,10 @@ test('accessible clocks, landmarks and narrow metric records retain their data',
           const primary = wrap.locator('tbody tr .rl-record-primary').first();
           await expect(primary).toBeVisible();
         }
+        for (const overdue of await page.locator('.rl-record-table tbody tr.is-overdue:visible').all()) {
+          await expect(overdue.locator('td').first()).toHaveCSS('box-shadow', 'none');
+          await expect(overdue).toHaveCSS('border-left-width', '3px');
+        }
         for (const select of await page.locator('.rl-record-table tbody select:visible').all()) {
           expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         }
